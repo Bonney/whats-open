@@ -19,7 +19,7 @@
     "hours": {
         "mon": ["7 am - 2 pm"],
         "tue": ["7 am - 2 pm"],
-        "wed": ["7 am - 2 pm"],
+        "wed": [],
         "thr": ["7 am - 2 pm"],
         "fri": ["7 am - 2 pm"],
         "sat": ["7 am - 2 pm"],
@@ -290,13 +290,13 @@
         "waterfront"
     ],
     "hours": {
-        "mon": ["11:30 am - 9 pm"],
-        "tue": ["11:30 am - 9 pm"],
-        "wed": ["11:30 am - 9 pm"],
-        "thr": ["11:30 am - 9 pm"],
-        "fri": ["11:30 am - 10 pm"],
-        "sat": ["11:30 am - 10 pm"],
-        "sun": ["11:30 am - 9 pm"]
+        "mon": [],
+        "tue": [],
+        "wed": [],
+        "thr": [],
+        "fri": [],
+        "sat": [],
+        "sun": []
     }
 },{
     "id": "salt-wharf-camden",
@@ -367,13 +367,13 @@
         "late night"
     ],
     "hours": {
-        "mon": ["5 pm - 11 pm"],
-        "tue": ["5 pm - 11 pm"],
-        "wed": ["5 pm - 11 pm"],
-        "thr": ["5 pm - 11 pm"],
-        "fri": ["5 pm - 11 pm"],
-        "sat": ["5 pm - 11 pm"],
-        "sun": ["5 pm - 11 pm"]
+        "mon": ["4 pm - 10 pm"],
+        "tue": ["4 pm - 10 pm"],
+        "wed": ["4 pm - 10 pm"],
+        "thr": ["4 pm - 10 pm"],
+        "fri": ["4 pm - 10 pm"],
+        "sat": ["4 pm - 10 pm"],
+        "sun": ["4 pm - 10 pm"]
     }
 },{
     "id": "winonas-camden",
@@ -576,7 +576,7 @@
         "tue": [],
         "wed": ["8 am - 2 pm"],
         "thr": ["8 am - 2 pm"],
-        "fri": ["8 am - 2 pm"],
+        "fri": ["8 am - 2 pm", "5 pm - 8 pm"],
         "sat": ["8 am - 2 pm"],
         "sun": ["9 am - 1 pm"]
     }
@@ -624,21 +624,19 @@
         "outdoor seating"
     ],
     "hours": {
-        "mon": ["11 am - 7 pm"],
-        "tue": ["11 am - 7 pm"],
-        "wed": ["11 am - 7 pm"],
-        "thr": ["11 am - 7 pm"],
-        "fri": ["11 am - 7 pm"],
-        "sat": ["11 am - 7 pm"],
-        "sun": ["11 am - 7 pm"]
+        "mon": [],
+        "tue": [],
+        "wed": [],
+        "thr": [],
+        "fri": [],
+        "sat": [],
+        "sun": []
     }
 },{
     "id": "dry-dock-rockland",
     "name": "Dry Dock Restaurant",
     "description": "Waterfront pub on Rockland Harbor serving American fare and seafood, including lobster rolls, with indoor and outdoor harborside seating. Formerly Eclipse of the Pearl.",
-    "address": "273 Main St, Rockland ME 04841",
-    "lat": 44.101442,
-    "lng": -69.108924,
+    "address": "1 Commercial St, Rockland ME 04841",
     "phone": "207-593-8847",
     "url": "https://www.facebook.com/eclipseofthepearl",
     "facebook": "https://www.facebook.com/eclipseofthepearl/",
@@ -897,8 +895,8 @@
         "cocktails"
     ],
     "hours": {
-        "mon": [],
-        "tue": [],
+        "mon": ["11:30 am - 9 pm"],
+        "tue": ["11:30 am - 9 pm"],
         "wed": ["11:30 am - 9 pm"],
         "thr": ["11:30 am - 9 pm"],
         "fri": ["11:30 am - 9 pm"],
@@ -1097,7 +1095,7 @@
     "hours": {
         "mon": [],
         "tue": [],
-        "wed": ["7:30 am - 11 am"],
+        "wed": [],
         "thr": ["7:30 am - 11 am"],
         "fri": ["7:30 am - 11 am"],
         "sat": ["7:30 am - 11 am"],
@@ -1179,7 +1177,7 @@
 },{
     "id": "the-idle-hour-rockland",
     "name": "The Idle Hour",
-    "description": "Bar and restaurant on Main Street opened by longtime Ada's Kitchen staff, serving seafood-forward pub fare including oysters, chowder, and fish and chips alongside cocktails.",
+    "description": "Dockside bar and restaurant in Harbor Park opened by longtime Ada's Kitchen staff, serving seafood-forward pub fare including oysters, chowder, and fish and chips alongside cocktails.",
     "address": "273 Main St, Rockland ME 04841",
     "lat": 44.101442,
     "lng": -69.108924,
@@ -1191,7 +1189,8 @@
     "tags": [
         "pub",
         "seafood",
-        "cocktails"
+        "cocktails",
+        "waterfront"
     ],
     "hours": {
         "mon": ["11 am - 8 pm"],
@@ -1270,7 +1269,7 @@
         "thr": ["10:30 am - 4 pm"],
         "fri": ["10:30 am - 4 pm"],
         "sat": ["10:30 am - 4 pm"],
-        "sun": ["10:30 am - 4 pm"]
+        "sun": ["11 am - 3 pm"]
     }
 },{
     "id": "waterworks-rockland",
@@ -1303,7 +1302,7 @@
     "address": "202 Drift Inn Rd, Port Clyde ME 04855",
     "lat": 43.927656,
     "lng": -69.253372,
-    "phone": "207-372-2167",
+    "phone": "207-372-6304",
     "url": "http://www.theblackharpoon.com/",
     "facebook": "https://www.facebook.com/TheBlackHarpoon/",
     "instagram": "https://www.instagram.com/blackharpoon/",
@@ -1314,11 +1313,11 @@
     ],
     "hours": {
         "mon": [],
-        "tue": ["4:30 pm - 8 pm"],
-        "wed": ["4:30 pm - 8 pm"],
+        "tue": [],
+        "wed": [],
         "thr": ["4:30 pm - 8 pm"],
         "fri": ["4:30 pm - 8 pm"],
-        "sat": [],
+        "sat": ["4:30 pm - 8 pm"],
         "sun": []
     }
 },{
@@ -1337,13 +1336,13 @@
         "brunch"
     ],
     "hours": {
-        "mon": ["5 pm - 8 pm"],
+        "mon": [],
         "tue": [],
         "wed": [],
         "thr": ["5 pm - 8 pm"],
         "fri": ["5 pm - 8 pm"],
         "sat": ["5 pm - 8 pm"],
-        "sun": ["10 am - 8 pm"]
+        "sun": ["10 am - 2 pm", "5 pm - 8 pm"]
     }
 },{
     "id": "mcloons-lobster-shack-spruce-head",
@@ -1363,13 +1362,13 @@
         "outdoor seating"
     ],
     "hours": {
-        "mon": ["11:30 am - 7 pm"],
-        "tue": ["11:30 am - 7 pm"],
+        "mon": [],
+        "tue": [],
         "wed": [],
         "thr": [],
-        "fri": ["11:30 am - 7 pm"],
-        "sat": ["11:30 am - 7 pm"],
-        "sun": ["11:30 am - 7 pm"]
+        "fri": [],
+        "sat": [],
+        "sun": []
     }
 },{
     "id": "squid-ink-coffee-spruce-head",
@@ -1407,9 +1406,9 @@
     "url": "https://www.facebook.com/TenantsHarborGeneralStore/",
     "instagram": "https://www.instagram.com/tenantsharborgeneralstore/",
     "tags": [
-        "Sandwiches",
-        "Coffee",
-        "Takeout"
+        "sandwiches",
+        "coffee",
+        "takeout"
     ],
     "hours": {
         "mon": ["5 am - 8 pm"],
@@ -1428,7 +1427,7 @@
     "lat": 44.078837,
     "lng": -69.183297,
     "phone": "207-354-0040",
-    "url": "https://athenspizza.hrpos.heartland.us/menu",
+    "url": "https://www.theathenspizza.com/",
     "facebook": "https://www.facebook.com/theathenspizza/",
     "instagram": "https://www.instagram.com/athenspizzeria/",
     "order": "https://athenspizza.hrpos.heartland.us/menu",
@@ -1458,16 +1457,16 @@
     "facebook": "https://www.facebook.com/crookedspoonco/",
     "instagram": "https://www.instagram.com/crookedspoonco/",
     "tags": [
-        "Italian",
-        "Cocktails",
-        "Wine"
+        "italian",
+        "cocktails",
+        "wine"
     ],
     "hours": {
         "mon": ["4:30 pm - 9 pm"],
         "tue": [],
         "wed": [],
-        "thr": ["4:30 pm - 9 pm"],
-        "fri": ["4:30 pm - 9 pm"],
+        "thr": [],
+        "fri": [],
         "sat": [],
         "sun": []
     }
@@ -1488,11 +1487,11 @@
     "hours": {
         "mon": [],
         "tue": [],
-        "wed": [],
-        "thr": ["12 pm - 7 pm"],
-        "fri": ["12 pm - 7 pm"],
-        "sat": ["12 pm - 7 pm"],
-        "sun": ["12 pm - 7 pm"]
+        "wed": ["12 pm - 8 pm"],
+        "thr": ["12 pm - 8 pm"],
+        "fri": ["12 pm - 8 pm"],
+        "sat": ["12 pm - 8 pm"],
+        "sun": ["12 pm - 8 pm"]
     }
 },{
     "id": "flipside-coffee-thomaston",
@@ -1506,9 +1505,9 @@
     "instagram": "https://www.instagram.com/flipsidecoffeemaine/",
     "order": "https://flipside-coffee.res-menu.net/",
     "tags": [
-        "Coffee",
-        "Café",
-        "Breakfast"
+        "coffee",
+        "café",
+        "breakfast"
     ],
     "hours": {
         "mon": ["7 am - 3 pm"],
@@ -1532,9 +1531,9 @@
     "instagram": "https://www.instagram.com/gethoneys/",
     "order": "https://honeysfcp.square.site/",
     "tags": [
-        "Fried Chicken",
-        "Takeout",
-        "Fast Food"
+        "fried chicken",
+        "takeout",
+        "fast food"
     ],
     "hours": {
         "mon": ["11 am - 7 pm"],
@@ -1549,7 +1548,7 @@
     "id": "hot-hill-tavern-thomaston",
     "name": "Hot Hill Tavern",
     "description": "Neighborhood tavern serving pub fare with Puerto Rican-influenced specialties, plus live music and pool tables.",
-    "address": "1 Starr St, Thomaston, ME 04861",
+    "address": "1 Starr St, Thomaston ME 04861",
     "lat": 44.079499,
     "lng": -69.183251,
     "phone": "207-354-5144",
@@ -1566,8 +1565,8 @@
         "wed": ["11 am - 10 pm"],
         "thr": ["11 am - 10 pm"],
         "fri": ["11 am - 12 am"],
-        "sat": ["9 am - 12 am"],
-        "sun": ["9 am - 10 pm"]
+        "sat": ["11 am - 12 am"],
+        "sun": ["11 am - 10 pm"]
     }
 },{
     "id": "ka-chai-thai-street-food-thomaston",
@@ -1636,13 +1635,13 @@
         "takeout"
     ],
     "hours": {
-        "mon": ["4pm - 8pm"],
+        "mon": ["4 pm - 8 pm"],
         "tue": [],
         "wed": [],
-        "thr": ["11:30 am - 8 pm"],
+        "thr": ["4 pm - 8 pm"],
         "fri": ["11:30 am - 8 pm"],
         "sat": ["11:30 am - 8 pm"],
-        "sun": ["11:30 am - 3 pm"]
+        "sun": ["11 am - 3 pm"]
     }
 },{
     "id": "the-uproot-pie-co-and-the-carriage-house-thomaston",
@@ -1668,7 +1667,7 @@
             "4 pm - 8 pm"
         ],
         "sat": [
-            "9 am - 1 pm"
+            "9 am - 2 pm"
         ],
         "sun": []
     }

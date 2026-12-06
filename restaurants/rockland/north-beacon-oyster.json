@@ -13,8 +13,8 @@
         "cocktails"
     ],
     "hours": {
-        "mon": [],
-        "tue": [],
+        "mon": ["11:30 am - 9 pm"],
+        "tue": ["11:30 am - 9 pm"],
         "wed": ["11:30 am - 9 pm"],
         "thr": ["11:30 am - 9 pm"],
         "fri": ["11:30 am - 9 pm"],

@@ -14,12 +14,12 @@
         "brunch"
     ],
     "hours": {
-        "mon": ["5 pm - 8 pm"],
+        "mon": [],
         "tue": [],
         "wed": [],
         "thr": ["5 pm - 8 pm"],
         "fri": ["5 pm - 8 pm"],
         "sat": ["5 pm - 8 pm"],
-        "sun": ["10 am - 8 pm"]
+        "sun": ["10 am - 2 pm", "5 pm - 8 pm"]
     }
 }
