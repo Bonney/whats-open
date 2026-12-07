@@ -1,7 +1,7 @@
 {
     "id": "sammys-deluxe-rockland",
     "name": "Sammy's Deluxe",
-    "description": "Fresh, straightforward American comfort food using seasonal ingredients and locally sourced items. Simple, high-value cooking featuring innovative dishes in the style of elevated homestyle fare.",
+    "description": "Downtown dinner spot serving American comfort food made with seasonal, locally sourced ingredients, plus cocktails.",
     "address": "488 Main St, Rockland ME 04841",
     "lat": 44.106084,
     "lng": -69.109527,
@@ -10,9 +10,9 @@
     "facebook": "https://www.facebook.com/sammysdeluxe/",
     "instagram": "https://www.instagram.com/sammysdeluxe/",
     "tags": [
-        "Casual Dining",
-        "Cocktails",
-        "Takeout"
+        "casual dining",
+        "cocktails",
+        "takeout"
     ],
     "hours": {
         "mon": [],

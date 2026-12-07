@@ -19,7 +19,7 @@
     "hours": {
         "mon": ["7 am - 2 pm"],
         "tue": ["7 am - 2 pm"],
-        "wed": ["7 am - 2 pm"],
+        "wed": [],
         "thr": ["7 am - 2 pm"],
         "fri": ["7 am - 2 pm"],
         "sat": ["7 am - 2 pm"],
