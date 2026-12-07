@@ -15,12 +15,12 @@
         "late night"
     ],
     "hours": {
-        "mon": ["5 pm - 11 pm"],
-        "tue": ["5 pm - 11 pm"],
-        "wed": ["5 pm - 11 pm"],
-        "thr": ["5 pm - 11 pm"],
-        "fri": ["5 pm - 11 pm"],
-        "sat": ["5 pm - 11 pm"],
-        "sun": ["5 pm - 11 pm"]
+        "mon": ["4 pm - 10 pm"],
+        "tue": ["4 pm - 10 pm"],
+        "wed": ["4 pm - 10 pm"],
+        "thr": ["4 pm - 10 pm"],
+        "fri": ["4 pm - 10 pm"],
+        "sat": ["4 pm - 10 pm"],
+        "sun": ["4 pm - 10 pm"]
     }
 }
