@@ -9,18 +9,18 @@
     "url": "https://www.doublegrazie.world/",
     "instagram": "https://www.instagram.com/doublegrazie/",
     "tags": [
-        "Café",
-        "Breakfast",
-        "Italian",
-        "Coffee",
-        "Takeout"
+        "café",
+        "breakfast",
+        "italian",
+        "coffee",
+        "takeout"
     ],
     "hours": {
         "mon": [],
         "tue": [],
-        "wed": ["8 am - 2 pm"],
+        "wed": [],
         "thr": ["8 am - 2 pm"],
-        "fri": ["8 am - 2 pm"],
+        "fri": ["8 am - 2 pm", "5 pm - 8 pm"],
         "sat": ["8 am - 2 pm"],
         "sun": ["9 am - 1 pm"]
     }

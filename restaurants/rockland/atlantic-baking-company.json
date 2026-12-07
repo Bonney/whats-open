@@ -11,12 +11,12 @@
     "instagram": "https://www.instagram.com/atlantic_baking_co/",
     "order": "https://atlanticbakingco.com/shop/",
     "tags": [
-        "Bakery",
-        "Breakfast",
-        "Café",
-        "Vegetarian",
-        "Vegan",
-        "Gluten-Free"
+        "bakery",
+        "breakfast",
+        "café",
+        "vegetarian",
+        "vegan",
+        "gluten-free"
     ],
     "hours": {
         "mon": ["7 am - 5 pm"],
