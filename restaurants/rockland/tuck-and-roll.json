@@ -17,9 +17,9 @@
         "mon": [],
         "tue": [],
         "wed": [],
-        "thr": ["8 am - 2 pm"],
-        "fri": ["8 am - 2 pm"],
-        "sat": ["8 am - 2 pm"],
-        "sun": ["8 am - 1 pm"]
+        "thr": [],
+        "fri": [],
+        "sat": [],
+        "sun": []
     }
 }

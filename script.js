@@ -27,6 +27,7 @@ const TOWNS = [
   { key: "rockland", name: "Rockland" },
   { key: "thomaston", name: "Thomaston" },
   { key: "spruce-head", name: "Spruce Head" },
+  { key: "port-clyde", name: "Port Clyde" },
   { key: "camden", name: "Camden" },
 ];
 
@@ -653,7 +654,7 @@ function writeColophon(shown) {
   const total = PLACES.length;
   el.textContent =
     (shown === total ? `${total} listings` : `${shown} of ${total} listings`) +
-    " · Rockland, Thomaston, Camden & Spruce Head, Maine";
+    " · Rockland, Thomaston, Camden, Spruce Head & Port Clyde, Maine";
 }
 
 /* --- The map ------------------------------------------------------------- */

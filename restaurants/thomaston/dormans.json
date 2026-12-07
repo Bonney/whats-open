@@ -1,5 +1,5 @@
 {
-    "id": "doormans-thomaston",
+    "id": "dormans-thomaston",
     "name": "Dorman's Dairy Dream",
     "description": "Beloved seasonal ice cream stand making its own ice cream in-house, with flavors from Maine blueberry to grapenut.",
     "address": "189 New County Rd, Thomaston ME 04861",
@@ -16,9 +16,9 @@
         "mon": [],
         "tue": [],
         "wed": [],
-        "thr": ["12 pm - 7 pm"],
-        "fri": ["12 pm - 7 pm"],
-        "sat": ["12 pm - 7 pm"],
-        "sun": ["12 pm - 7 pm"]
+        "thr": [],
+        "fri": [],
+        "sat": [],
+        "sun": []
     }
 }

@@ -1,6 +1,6 @@
 {
-    "id": "mulligans-pub-rockland",
-    "name": "Mulligan's Pub",
+    "id": "mulligans-rgc-rockland",
+    "name": "Mulligan's RGC",
     "description": "Drinks and dining with a view of the beautiful Rockland golf course.",
     "address": "606 Old County Rd, Rockland ME 04841",
     "lat": 44.12618,
@@ -17,12 +17,12 @@
         "brunch"
     ],
     "hours": {
-        "mon": ["10 am - 6 pm"],
-        "tue": ["10 am - 6 pm"],
-        "wed": ["10 am - 6 pm"],
-        "thr": ["10 am - 6 pm"],
-        "fri": ["10 am - 6 pm"],
-        "sat": ["10 am - 6 pm"],
-        "sun": ["10 am - 6 pm"]
+        "mon": [],
+        "tue": [],
+        "wed": [],
+        "thr": [],
+        "fri": [],
+        "sat": [],
+        "sun": []
     }
 }

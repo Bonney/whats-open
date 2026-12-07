@@ -14,12 +14,12 @@
         "Vegan-Friendly"
     ],
     "hours": {
-        "mon": ["1 pm - 9 pm"],
-        "tue": ["12 pm - 9 pm"],
-        "wed": ["1 pm - 9 pm"],
-        "thr": ["1 pm - 9 pm"],
-        "fri": ["1 pm - 9 pm"],
-        "sat": ["1 pm - 9 pm"],
-        "sun": ["1 pm - 9 pm"]
+        "mon": [],
+        "tue": [],
+        "wed": [],
+        "thr": [],
+        "fri": [],
+        "sat": [],
+        "sun": []
     }
 }

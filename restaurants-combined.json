@@ -92,13 +92,13 @@
         "takeout"
     ],
     "hours": {
-        "mon": ["12 pm - 9 pm"],
-        "tue": ["12 pm - 9 pm"],
-        "wed": ["12 pm - 8 pm"],
-        "thr": ["12 pm - 9 pm"],
-        "fri": ["12 pm - 9 pm"],
-        "sat": ["12 pm - 9 pm"],
-        "sun": ["12 pm - 9 pm"]
+        "mon": [],
+        "tue": [],
+        "wed": [],
+        "thr": [],
+        "fri": [],
+        "sat": [],
+        "sun": []
     }
 },{
     "id": "camden-deli-camden",
@@ -426,6 +426,56 @@
         "sun": ["7 am - 4 pm"]
     }
 },{
+    "id": "black-harpoon-port-clyde",
+    "name": "The Black Harpoon",
+    "description": "Family-friendly seafood restaurant and bar in Port Clyde featuring locally sourced fish, steaks, and seasonal specials. Casual dining with lively evening bar scene.",
+    "address": "202 Drift Inn Rd, Port Clyde ME 04855",
+    "lat": 43.927656,
+    "lng": -69.253372,
+    "phone": "207-372-6304",
+    "url": "http://www.theblackharpoon.com/",
+    "facebook": "https://www.facebook.com/TheBlackHarpoon/",
+    "instagram": "https://www.instagram.com/blackharpoon/",
+    "tags": [
+        "seafood",
+        "steakhouse",
+        "pub"
+    ],
+    "hours": {
+        "mon": [],
+        "tue": [],
+        "wed": [],
+        "thr": ["4:30 pm - 8 pm"],
+        "fri": [],
+        "sat": [],
+        "sun": []
+    }
+},{
+    "id": "squid-ink-coffee-port-clyde",
+    "name": "Squid Ink Coffee",
+    "description": "Dock-side coffee café in Port Clyde with espresso drinks and pastries, featuring outdoor seating with harbor views and views of passing lobster boats.",
+    "address": "6 Cold Storage Rd, Port Clyde ME 04855",
+    "lat": 43.926697,
+    "lng": -69.259487,
+    "phone": "207-372-2088",
+    "url": "https://www.instagram.com/_squidinkcoffee/",
+    "facebook": "https://www.facebook.com/SquidInkCoffeeOnTheDock/",
+    "instagram": "https://www.instagram.com/_squidinkcoffee/",
+    "tags": [
+        "coffee",
+        "outdoor seating",
+        "café"
+    ],
+    "hours": {
+        "mon": [],
+        "tue": [],
+        "wed": [],
+        "thr": [],
+        "fri": [],
+        "sat": [],
+        "sun": []
+    }
+},{
     "id": "13-oak-rockland",
     "name": "13 Oak",
     "description": "Wood-fired restaurant serving French-inflected comfort food with Maine seafood at the center. Located in a historic downtown space, features an approachable-yet-elevated menu with items ranging from wood-fired pasta to expertly prepared seafood.",
@@ -477,30 +527,6 @@
         "sun": []
     }
 },{
-    "id": "alaskan-captain-rockland",
-    "name": "Alaskan Captain",
-    "description": "Seafood market and takeout specializing in frozen prepared meals and fresh seafood products. Founded by a former Alaska Bering Sea commercial fisheries captain, features shrimp scampi, garlic butter shrimp, lobster mac and cheese, and scallops.",
-    "address": "230 Park St, Rockland ME 04841",
-    "lat": 44.101421,
-    "lng": -69.12721,
-    "phone": "207-596-3603",
-    "url": "https://www.mainelobsterclub.com/",
-    "facebook": "https://www.facebook.com/alaskancaptain/",
-    "order": "https://www.mainelobsterclub.com/collections/all-products",
-    "tags": [
-        "seafood",
-        "takeout"
-    ],
-    "hours": {
-        "mon": ["11 am - 5 pm"],
-        "tue": ["11 am - 5 pm"],
-        "wed": ["11 am - 5 pm"],
-        "thr": ["11 am - 5 pm"],
-        "fri": ["11 am - 5 pm"],
-        "sat": ["11 am - 5 pm"],
-        "sun": ["11 am - 5 pm"]
-    }
-},{
     "id": "archers-on-the-pier-rockland",
     "name": "Archer's on the Pier",
     "description": "Waterfront seafood restaurant featuring fresh lobster rolls, local seafood, pasta, and salads. House-made desserts and extensive wine selection with outdoor deck seating overlooking the harbor.",
@@ -699,12 +725,12 @@
     ],
     "hours": {
         "mon": [],
-        "tue": ["11:30 am - 2 pm", "4:30 pm - 8 pm"],
-        "wed": ["11:30 am - 2 pm", "4:30 pm - 8 pm"],
-        "thr": ["11:30 am - 2 pm", "4:30 pm - 8 pm"],
-        "fri": ["11:30 am - 2 pm", "4:30 pm - 8 pm"],
-        "sat": ["11:30 am - 2 pm", "4:30 pm - 8 pm"],
-        "sun": ["11:30 am - 2 pm", "4:30 pm - 8 pm"]
+        "tue": [],
+        "wed": [],
+        "thr": [],
+        "fri": [],
+        "sat": [],
+        "sun": []
     }
 },{
     "id": "home-kitchen-cafe-rockland",
@@ -795,13 +821,13 @@
         "Vegan-Friendly"
     ],
     "hours": {
-        "mon": ["1 pm - 9 pm"],
-        "tue": ["12 pm - 9 pm"],
-        "wed": ["1 pm - 9 pm"],
-        "thr": ["1 pm - 9 pm"],
-        "fri": ["1 pm - 9 pm"],
-        "sat": ["1 pm - 9 pm"],
-        "sun": ["1 pm - 9 pm"]
+        "mon": [],
+        "tue": [],
+        "wed": [],
+        "thr": [],
+        "fri": [],
+        "sat": [],
+        "sun": []
     }
 },{
     "id": "main-street-markets-rockland",
@@ -832,13 +858,37 @@
         "sun": []
     }
 },{
+    "id": "maine-lobster-club-rockland",
+    "name": "Maine Lobster Club",
+    "description": "Seafood market and takeout specializing in frozen prepared meals and fresh seafood products. Founded by a former Alaska Bering Sea commercial fisheries captain, features shrimp scampi, garlic butter shrimp, lobster mac and cheese, and scallops. Formerly Alaskan Captain.",
+    "address": "230 Park St, Rockland ME 04841",
+    "lat": 44.101421,
+    "lng": -69.12721,
+    "phone": "207-596-3603",
+    "url": "https://www.mainelobsterclub.com/",
+    "facebook": "https://www.facebook.com/alaskancaptain/",
+    "order": "https://www.mainelobsterclub.com/collections/all-products",
+    "tags": [
+        "seafood",
+        "takeout"
+    ],
+    "hours": {
+        "mon": ["11 am - 5 pm"],
+        "tue": ["11 am - 5 pm"],
+        "wed": ["11 am - 5 pm"],
+        "thr": ["11 am - 5 pm"],
+        "fri": ["11 am - 5 pm"],
+        "sat": ["11 am - 5 pm"],
+        "sun": ["11 am - 5 pm"]
+    }
+},{
     "id": "moo-cluck-oink-rockland",
     "name": "Moo Cluck Oink Burgers",
     "description": "Off-season burger counter from the Claws crew, serving made-to-order beef (Moo), chicken (Cluck) and pork (Oink) burgers plus a veggie option. Takeout only, brought out to your car.",
     "address": "743 Main St, Rockland ME 04841",
     "lat": 44.111835,
     "lng": -69.106891,
-    "phone": "",
+    "phone": "207-596-5600",
     "url": "https://www.moocluckoinkmaine.com/",
     "facebook": "",
     "instagram": "",
@@ -857,8 +907,8 @@
         "sun": ["12 pm - 6 pm"]
     }
 },{
-    "id": "mulligans-pub-rockland",
-    "name": "Mulligan's Pub",
+    "id": "mulligans-rgc-rockland",
+    "name": "Mulligan's RGC",
     "description": "Drinks and dining with a view of the beautiful Rockland golf course.",
     "address": "606 Old County Rd, Rockland ME 04841",
     "lat": 44.12618,
@@ -875,13 +925,13 @@
         "brunch"
     ],
     "hours": {
-        "mon": ["10 am - 6 pm"],
-        "tue": ["10 am - 6 pm"],
-        "wed": ["10 am - 6 pm"],
-        "thr": ["10 am - 6 pm"],
-        "fri": ["10 am - 6 pm"],
-        "sat": ["10 am - 6 pm"],
-        "sun": ["10 am - 6 pm"]
+        "mon": [],
+        "tue": [],
+        "wed": [],
+        "thr": [],
+        "fri": [],
+        "sat": [],
+        "sun": []
     }
 },{
     "id": "newtys-ice-cream-rockland",
@@ -947,13 +997,13 @@
         "coffee"
     ],
     "hours": {
-        "mon": [],
-        "tue": [],
-        "wed": [],
-        "thr": [],
-        "fri": [],
-        "sat": [],
-        "sun": []
+        "mon": ["9 am - 6 pm"],
+        "tue": ["9 am - 6 pm"],
+        "wed": ["9 am - 6 pm"],
+        "thr": ["9 am - 6 pm"],
+        "fri": ["9 am - 6 pm"],
+        "sat": ["9 am - 6 pm"],
+        "sun": ["9 am - 6 pm"]
     }
 },{
     "id": "park-street-grille-rockland",
@@ -1268,10 +1318,10 @@
         "mon": [],
         "tue": [],
         "wed": [],
-        "thr": ["8 am - 2 pm"],
-        "fri": ["8 am - 2 pm"],
-        "sat": ["8 am - 2 pm"],
-        "sun": ["8 am - 1 pm"]
+        "thr": [],
+        "fri": [],
+        "sat": [],
+        "sun": []
     }
 },{
     "id": "wasses-rockland",
@@ -1322,31 +1372,6 @@
         "sun": []
     }
 },{
-    "id": "black-harpoon-spruce-head",
-    "name": "The Black Harpoon",
-    "description": "Family-friendly seafood restaurant and bar in Port Clyde featuring locally sourced fish, steaks, and seasonal specials. Casual dining with lively evening bar scene.",
-    "address": "202 Drift Inn Rd, Port Clyde ME 04855",
-    "lat": 43.927656,
-    "lng": -69.253372,
-    "phone": "207-372-6304",
-    "url": "http://www.theblackharpoon.com/",
-    "facebook": "https://www.facebook.com/TheBlackHarpoon/",
-    "instagram": "https://www.instagram.com/blackharpoon/",
-    "tags": [
-        "seafood",
-        "steakhouse",
-        "pub"
-    ],
-    "hours": {
-        "mon": [],
-        "tue": [],
-        "wed": [],
-        "thr": ["4:30 pm - 8 pm"],
-        "fri": [],
-        "sat": [],
-        "sun": []
-    }
-},{
     "id": "causeway-spruce-head",
     "name": "Causeway Restaurant",
     "description": "Year-round dining room and deck with ocean views over the Spruce Head coastline, serving local seafood.",
@@ -1397,31 +1422,6 @@
         "sun": []
     }
 },{
-    "id": "squid-ink-coffee-spruce-head",
-    "name": "Squid Ink Coffee",
-    "description": "Dock-side coffee café in Port Clyde with espresso drinks and pastries, featuring outdoor seating with harbor views and views of passing lobster boats.",
-    "address": "6 Cold Storage Rd, Port Clyde ME 04855",
-    "lat": 43.926697,
-    "lng": -69.259487,
-    "phone": "207-372-2088",
-    "url": "https://www.instagram.com/_squidinkcoffee/",
-    "facebook": "https://www.facebook.com/SquidInkCoffeeOnTheDock/",
-    "instagram": "https://www.instagram.com/_squidinkcoffee/",
-    "tags": [
-        "coffee",
-        "outdoor seating",
-        "café"
-    ],
-    "hours": {
-        "mon": [],
-        "tue": [],
-        "wed": ["7 am - 2:30 pm"],
-        "thr": ["7 am - 2:30 pm"],
-        "fri": ["7 am - 2:30 pm"],
-        "sat": ["7 am - 2:30 pm"],
-        "sun": ["7 am - 2:30 pm"]
-    }
-},{
     "id": "tenants-harbor-general-store-spruce-head",
     "name": "Tenants Harbor General Store",
     "description": "Full-service general store with deli counter serving breakfast, lunch, and dinner sandwiches, wraps, and salads. Also offers Maine-roasted coffee, meat and seafood counter, and wine selection.",
@@ -1497,7 +1497,7 @@
         "sun": []
     }
 },{
-    "id": "doormans-thomaston",
+    "id": "dormans-thomaston",
     "name": "Dorman's Dairy Dream",
     "description": "Beloved seasonal ice cream stand making its own ice cream in-house, with flavors from Maine blueberry to grapenut.",
     "address": "189 New County Rd, Thomaston ME 04861",
@@ -1514,10 +1514,10 @@
         "mon": [],
         "tue": [],
         "wed": [],
-        "thr": ["12 pm - 7 pm"],
-        "fri": ["12 pm - 7 pm"],
-        "sat": ["12 pm - 7 pm"],
-        "sun": ["12 pm - 7 pm"]
+        "thr": [],
+        "fri": [],
+        "sat": [],
+        "sun": []
     }
 },{
     "id": "flipside-coffee-thomaston",
@@ -1646,7 +1646,7 @@
         "sun": ["9 am - 1 pm"]
     }
 },{
-    "id": "station-188-bbq-thomaston",
+    "id": "station-118-thomaston",
     "name": "Station 118",
     "description": "Smoked pulled pork, brisket, and ribs with homemade sides and a full bar in a casual dining room.",
     "address": "118 Main St, Thomaston ME 04861",
