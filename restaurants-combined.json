@@ -832,6 +832,31 @@
         "sun": []
     }
 },{
+    "id": "moo-cluck-oink-rockland",
+    "name": "Moo Cluck Oink Burgers",
+    "description": "Off-season burger counter from the Claws crew, serving made-to-order beef (Moo), chicken (Cluck) and pork (Oink) burgers plus a veggie option. Takeout only, brought out to your car.",
+    "address": "",
+    "lat": null,
+    "lng": null,
+    "phone": "",
+    "url": "https://www.moocluckoinkmaine.com/",
+    "facebook": "",
+    "instagram": "",
+    "order": "https://pay.moocluckoinkmaine.com/store/moo-cluck-oink-hkrwqdgg",
+    "tags": [
+        "burgers",
+        "takeout"
+    ],
+    "hours": {
+        "mon": ["12 pm - 6 pm"],
+        "tue": ["12 pm - 6 pm"],
+        "wed": [],
+        "thr": [],
+        "fri": ["12 pm - 6 pm"],
+        "sat": ["12 pm - 6 pm"],
+        "sun": ["12 pm - 6 pm"]
+    }
+},{
     "id": "mulligans-pub-rockland",
     "name": "Mulligan's Pub",
     "description": "Drinks and dining with a view of the beautiful Rockland golf course.",
