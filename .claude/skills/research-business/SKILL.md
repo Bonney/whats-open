@@ -1,6 +1,6 @@
 ---
 name: research-business
-description: Research a restaurant/business (new or existing) for the Rockland/Thomaston/Spruce Head guide — current hours, address, phone, a single prominent link, description, and tags — then write or update its JSON file in restaurants/. Use when adding a new listing or refreshing an existing one.
+description: Research a restaurant/business (new or existing) for the Rockland/Thomaston/Camden/Spruce Head/Port Clyde guide — current hours, address, phone, a single prominent link, description, and tags — then write or update its JSON file in restaurants/. Use when adding a new listing or refreshing an existing one.
 ---
 
 # Research a business for the guide
@@ -14,8 +14,8 @@ Produces (or updates) one file under `restaurants/<town>/<slug>.json` matching
 - **Existing listing**: read its current `restaurants/<town>/*.json` file
   first. Treat every field as a claim to re-verify, not a given — sites go
   stale, places close, hours shift with the season.
-- **New listing**: confirm it's actually in Rockland, Thomaston, Camden, or
-  Spruce Head (check `restaurants/` for the town subfolders already in use)
+- **New listing**: confirm it's actually in Rockland, Thomaston, Camden,
+  Spruce Head, or Port Clyde (check `restaurants/` for the town subfolders already in use)
   and isn't already a file under a different slug.
 - **Refreshing many listings at once**: split into batches of ~5-6 and run
   them in parallel, giving every batch the exact same field-resolution rules
@@ -57,7 +57,11 @@ confidently, leave that field as it was rather than guess.
 
 **Watch for seasonal hours.** Coastal Maine restaurants commonly run
 different hours (or open/closed status) in summer vs. off-season, and some
-close entirely for winter. The schema only holds one set of weekly hours —
+close entirely for winter. `seasonal-hours.md` (repo root) records each
+listing's in-season hours while it's on winter hours or closed for the
+season — check it first, restore from it once a place reopens (after
+confirming the hours are still current), and keep it updated when you put a
+listing on winter hours or remove one that's back to normal. The schema only holds one set of weekly hours —
 if a place is currently in a seasonal state, use the *current* hours and
 flag to the user that seasonal variation exists so they can decide whether
 to note it in the description or revisit later.
@@ -80,7 +84,8 @@ at least two independent sources) and get confirmation before renaming the
 
 - `id`: `<slug>-<town>`, lowercase, hyphenated, town matching the pattern
   already used in `restaurants/` (`rockland`, `thomaston`, `spruce-head`,
-  `camden`). Note the `id` keeps the `-<town>` suffix even though the
+  `port-clyde`, `camden`; a new town also needs an entry in `TOWNS` in
+  `script.js`). Note the `id` keeps the `-<town>` suffix even though the
   filename doesn't — `script.js` derives the displayed town from that `id`
   suffix, not from the file's folder.
   For an existing listing, check that `id` actually matches `<slug>-<town>`

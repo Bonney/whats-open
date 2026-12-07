@@ -1,25 +1,25 @@
 {
-    "id": "black-harpoon-spruce-head",
+    "id": "black-harpoon-port-clyde",
     "name": "The Black Harpoon",
     "description": "Family-friendly seafood restaurant and bar in Port Clyde featuring locally sourced fish, steaks, and seasonal specials. Casual dining with lively evening bar scene.",
     "address": "202 Drift Inn Rd, Port Clyde ME 04855",
     "lat": 43.927656,
     "lng": -69.253372,
-    "phone": "207-372-2167",
+    "phone": "207-372-6304",
     "url": "http://www.theblackharpoon.com/",
     "facebook": "https://www.facebook.com/TheBlackHarpoon/",
     "instagram": "https://www.instagram.com/blackharpoon/",
     "tags": [
-        "Seafood",
-        "Steakhouse",
-        "Pub"
+        "seafood",
+        "steakhouse",
+        "pub"
     ],
     "hours": {
         "mon": [],
-        "tue": ["4:30 pm - 8 pm"],
-        "wed": ["4:30 pm - 8 pm"],
+        "tue": [],
+        "wed": [],
         "thr": ["4:30 pm - 8 pm"],
-        "fri": ["4:30 pm - 8 pm"],
+        "fri": [],
         "sat": [],
         "sun": []
     }

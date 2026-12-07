@@ -10,17 +10,17 @@
     "facebook": "https://www.facebook.com/p/Olive-Rose-Chocolates-61580452343180/",
     "instagram": "https://www.instagram.com/olive_rose_chocolates/",
     "tags": [
-        "Desserts",
-        "Café",
-        "Coffee"
+        "desserts",
+        "café",
+        "coffee"
     ],
     "hours": {
-        "mon": [],
-        "tue": [],
-        "wed": [],
-        "thr": [],
-        "fri": [],
-        "sat": [],
-        "sun": []
+        "mon": ["9 am - 6 pm"],
+        "tue": ["9 am - 6 pm"],
+        "wed": ["9 am - 6 pm"],
+        "thr": ["9 am - 6 pm"],
+        "fri": ["9 am - 6 pm"],
+        "sat": ["9 am - 6 pm"],
+        "sun": ["9 am - 6 pm"]
     }
 }

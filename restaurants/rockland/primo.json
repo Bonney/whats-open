@@ -18,10 +18,10 @@
     "hours": {
         "mon": [],
         "tue": [],
-        "wed": ["5 pm - 9:30 pm"],
-        "thr": ["5 pm - 9:30 pm"],
-        "fri": ["5 pm - 9:30 pm"],
-        "sat": ["5 pm - 9:30 pm"],
-        "sun": ["5 pm - 9:30 pm"]
+        "wed": [],
+        "thr": ["5 pm - 9 pm"],
+        "fri": ["5 pm - 9 pm"],
+        "sat": ["5 pm - 9 pm"],
+        "sun": ["5 pm - 9 pm"]
     }
 }

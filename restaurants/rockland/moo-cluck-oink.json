@@ -1,0 +1,26 @@
+{
+    "id": "moo-cluck-oink-rockland",
+    "name": "Moo Cluck Oink Burgers",
+    "description": "Off-season burger counter from the Claws crew, serving made-to-order beef (Moo), chicken (Cluck) and pork (Oink) burgers plus a veggie option. Takeout only, brought out to your car.",
+    "address": "743 Main St, Rockland ME 04841",
+    "lat": 44.111835,
+    "lng": -69.106891,
+    "phone": "207-596-5600",
+    "url": "https://www.moocluckoinkmaine.com/",
+    "facebook": "",
+    "instagram": "",
+    "order": "https://pay.moocluckoinkmaine.com/store/moo-cluck-oink-hkrwqdgg",
+    "tags": [
+        "burgers",
+        "takeout"
+    ],
+    "hours": {
+        "mon": ["12 pm - 6 pm"],
+        "tue": ["12 pm - 6 pm"],
+        "wed": [],
+        "thr": [],
+        "fri": ["12 pm - 6 pm"],
+        "sat": ["12 pm - 6 pm"],
+        "sun": ["12 pm - 6 pm"]
+    }
+}

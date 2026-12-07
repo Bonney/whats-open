@@ -10,16 +10,16 @@
     "facebook": "https://www.facebook.com/crookedspoonco/",
     "instagram": "https://www.instagram.com/crookedspoonco/",
     "tags": [
-        "Italian",
-        "Cocktails",
-        "Wine"
+        "italian",
+        "cocktails",
+        "wine"
     ],
     "hours": {
         "mon": ["4:30 pm - 9 pm"],
         "tue": [],
         "wed": [],
-        "thr": ["4:30 pm - 9 pm"],
-        "fri": ["4:30 pm - 9 pm"],
+        "thr": [],
+        "fri": [],
         "sat": [],
         "sun": []
     }

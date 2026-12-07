@@ -10,16 +10,16 @@
     "facebook": "https://www.facebook.com/RuckusDonuts/",
     "instagram": "https://www.instagram.com/ruckusdonuts/",
     "tags": [
-        "Donuts",
-        "Bakery",
-        "Breakfast",
-        "Coffee",
-        "Takeout"
+        "donuts",
+        "bakery",
+        "breakfast",
+        "coffee",
+        "takeout"
     ],
     "hours": {
         "mon": [],
         "tue": [],
-        "wed": ["7:30 am - 11 am"],
+        "wed": [],
         "thr": ["7:30 am - 11 am"],
         "fri": ["7:30 am - 11 am"],
         "sat": ["7:30 am - 11 am"],
