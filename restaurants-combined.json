@@ -793,8 +793,8 @@
     "url": "https://www.lemonbarmaine.com/",
     "instagram": "https://www.instagram.com/lemonbarmaine/",
     "tags": [
-        "Wine",
-        "Cocktails"
+        "wine",
+        "cocktails"
     ],
     "hours": {
         "mon": [],
@@ -815,10 +815,10 @@
     "phone": "646-226-1105",
     "url": "https://www.facebook.com/Lulusicecreamandgelato/",
     "tags": [
-        "Ice Cream",
-        "Desserts",
-        "Takeout",
-        "Vegan-Friendly"
+        "ice cream",
+        "desserts",
+        "takeout",
+        "vegan-friendly"
     ],
     "hours": {
         "mon": [],
@@ -842,11 +842,11 @@
     "instagram": "https://www.instagram.com/mainstreetmarkets/",
     "order": "https://order.toasttab.com/online/main-street-markets-435-main-street",
     "tags": [
-        "Café",
-        "Takeout",
-        "Locally Sourced",
-        "Healthy",
-        "Sandwiches"
+        "café",
+        "takeout",
+        "locally sourced",
+        "healthy",
+        "sandwiches"
     ],
     "hours": {
         "mon": ["8 am - 5 pm"],
@@ -943,10 +943,10 @@
     "phone": "323-898-8131",
     "url": "https://www.facebook.com/p/Newtys-Ice-Cream-61563595716513/",
     "tags": [
-        "Ice Cream",
-        "Coffee",
-        "Desserts",
-        "Takeout"
+        "ice cream",
+        "coffee",
+        "desserts",
+        "takeout"
     ],
     "hours": {
         "mon": ["12 pm - 8 pm"],
