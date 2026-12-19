@@ -12,6 +12,7 @@
     --sky: #9fc2ff;
     --pine: #1f5c46;
     --pine-light: #8fdcb4;
+    --pine-deep: #174836;
 
     /* A ground with a tint of the blue, cool grays, soft charcoal type. */
     --background: #f4f7fe;
@@ -49,21 +50,21 @@
 }
 
 @media (prefers-color-scheme: dark) {
-    /* The deep bonney blue as the ground, with white type. */
+    /* Pine green as the ground, with white type. */
     :root {
-        --background: var(--blue);
-        --surface: rgb(10 30 90 / 0.22);
-        --surface-hover: rgb(10 30 90 / 0.38);
-        --surface-solid: var(--blue-deep);
+        --background: var(--pine);
+        --surface: rgb(0 30 15 / 0.22);
+        --surface-hover: rgb(0 30 15 / 0.38);
+        --surface-solid: var(--pine-deep);
         --primary-text: #ffffff;
-        --secondary-text: #c5d4f2;
-        --subtitle-text: #dfe8fa;
-        --tertiary-text: #8fa8dc;
+        --secondary-text: #c3e3d2;
+        --subtitle-text: #def2e8;
+        --tertiary-text: #8fbfa5;
         --line: rgb(255 255 255 / 0.18);
         --line-strong: rgb(255 255 255 / 0.28);
         --accent: var(--pine-light);
         --accent-soft: rgb(143 220 180 / 0.16);
-        --code-bg: var(--blue-deep);
+        --code-bg: var(--pine-deep);
         --pill-bg: rgb(255 255 255 / 0.12);
 
         --field: rgb(0 0 0 / 0.25);
