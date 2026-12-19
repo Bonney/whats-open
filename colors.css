@@ -1,0 +1,86 @@
+/*
+  Color tokens: a pale blue ground with near-black type, and the
+  bonney blue kept as the one accent. Follows the system light/dark setting.
+*/
+
+:root {
+    color-scheme: light dark;
+
+    --blue: #2550a4;
+    --blue-deep: #1c4190;
+    --blue-ink: #13306f;
+    --sky: #9fc2ff;
+
+    /* A ground with a tint of the blue, cool grays, soft charcoal type. */
+    --background: #f4f7fe;
+    --surface: rgb(0 0 0 / 0.025);
+    --surface-hover: rgb(0 0 0 / 0.05);
+    --surface-solid: #ebeff7;
+    --primary-text: #353535;
+    --secondary-text: #696e78;
+    --subtitle-text: #424242;
+    --tertiary-text: #878d99;
+    --line: #d5d9e2;
+    --line-strong: #c4c9d3;
+    --accent: var(--blue);
+    --accent-soft: rgb(37 80 164 / 0.1);
+    --code-bg: #ebeff7;
+    --pill-bg: rgb(0 0 0 / 0.05);
+
+    /* Controls: field backgrounds, the selected segment, text on a strong
+       button, and destructive actions and errors. */
+    --field: #ffffff;
+    --seg-on: #ffffff;
+    --on-accent: var(--background);
+    --danger: color-mix(in srgb, var(--ruby), #000 18%);
+
+    /* Kept for components (social posts, pylon, MTG cards). */
+    --panel: var(--surface-solid);
+    --panel-hover: var(--surface-hover);
+    --ruby: #c62f2f;
+    --sapphire: var(--blue);
+    --emerald: #16804a;
+    --amethyst: #6b45c8;
+    --topaz: #b2620c;
+    --black: #06142f;
+    --white: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+    /* The deep bonney blue as the ground, with white type. */
+    :root {
+        --background: var(--blue);
+        --surface: rgb(10 30 90 / 0.22);
+        --surface-hover: rgb(10 30 90 / 0.38);
+        --surface-solid: var(--blue-deep);
+        --primary-text: #ffffff;
+        --secondary-text: #c5d4f2;
+        --subtitle-text: #dfe8fa;
+        --tertiary-text: #8fa8dc;
+        --line: rgb(255 255 255 / 0.18);
+        --line-strong: rgb(255 255 255 / 0.28);
+        --accent: var(--sky);
+        --accent-soft: rgb(159 194 255 / 0.16);
+        --code-bg: var(--blue-deep);
+        --pill-bg: rgb(255 255 255 / 0.12);
+
+        --field: rgb(0 0 0 / 0.25);
+        --seg-on: rgb(255 255 255 / 0.2);
+        --on-accent: color-mix(in srgb, var(--background), #000 40%);
+        --danger: color-mix(in srgb, var(--ruby), #fff 45%);
+
+        --ruby: #ff8a8a;
+        --sapphire: #ffffff;
+        --emerald: #7ee2a8;
+        --amethyst: #c3a8ff;
+        --topaz: #ffc27a;
+    }
+}
+
+/* Colors */
+.sapphire { color: var(--sapphire); }
+.ruby { color: var(--ruby); }
+.emerald { color: var(--emerald); }
+.amethyst { color: var(--amethyst); }
+.topaz { color: var(--topaz); }
+.secondary-text { color: var(--secondary-text); }
