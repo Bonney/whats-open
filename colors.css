@@ -1,33 +1,33 @@
 /*
-  Color tokens: a pale blue ground with near-black type, and the
-  bonney blue kept as the one accent. Follows the system light/dark setting.
+  Color tokens: a pale green ground with near-black type, and the
+  pine green kept as the one accent. Follows the system light/dark setting.
 */
 
 :root {
     color-scheme: light dark;
 
-    --blue: #2550a4;
-    --blue-deep: #1c4190;
-    --blue-ink: #13306f;
+    --blue: #1f5c46;
+    --blue-deep: #174836;
+    --blue-ink: #0f3526;
     --sky: #9fc2ff;
     --pine: #1f5c46;
     --pine-light: #8fdcb4;
     --pine-deep: #174836;
 
-    /* A ground with a tint of the blue, cool grays, soft charcoal type. */
-    --background: #f4f7fe;
+    /* A ground with a tint of the green, soft grays, soft charcoal type. */
+    --background: #f3f8f5;
     --surface: rgb(0 0 0 / 0.025);
     --surface-hover: rgb(0 0 0 / 0.05);
-    --surface-solid: #ebeff7;
-    --primary-text: #353535;
-    --secondary-text: #696e78;
-    --subtitle-text: #424242;
-    --tertiary-text: #878d99;
-    --line: #d5d9e2;
-    --line-strong: #c4c9d3;
+    --surface-solid: #e8f0eb;
+    --primary-text: #2f3631;
+    --secondary-text: #5f6d65;
+    --subtitle-text: #3c4540;
+    --tertiary-text: #85928a;
+    --line: #d3ddd7;
+    --line-strong: #c1cec6;
     --accent: var(--pine);
     --accent-soft: rgb(31 92 70 / 0.12);
-    --code-bg: #ebeff7;
+    --code-bg: #e8f0eb;
     --pill-bg: rgb(0 0 0 / 0.05);
 
     /* Controls: field backgrounds, the selected segment, text on a strong
@@ -45,7 +45,7 @@
     --emerald: #16804a;
     --amethyst: #6b45c8;
     --topaz: #b2620c;
-    --black: #06142f;
+    --black: #06190f;
     --white: #ffffff;
 }
 
