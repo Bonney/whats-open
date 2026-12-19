@@ -10,6 +10,8 @@
     --blue-deep: #1c4190;
     --blue-ink: #13306f;
     --sky: #9fc2ff;
+    --pine: #1f5c46;
+    --pine-light: #8fdcb4;
 
     /* A ground with a tint of the blue, cool grays, soft charcoal type. */
     --background: #f4f7fe;
@@ -22,8 +24,8 @@
     --tertiary-text: #878d99;
     --line: #d5d9e2;
     --line-strong: #c4c9d3;
-    --accent: var(--blue);
-    --accent-soft: rgb(37 80 164 / 0.1);
+    --accent: var(--pine);
+    --accent-soft: rgb(31 92 70 / 0.12);
     --code-bg: #ebeff7;
     --pill-bg: rgb(0 0 0 / 0.05);
 
@@ -59,8 +61,8 @@
         --tertiary-text: #8fa8dc;
         --line: rgb(255 255 255 / 0.18);
         --line-strong: rgb(255 255 255 / 0.28);
-        --accent: var(--sky);
-        --accent-soft: rgb(159 194 255 / 0.16);
+        --accent: var(--pine-light);
+        --accent-soft: rgb(143 220 180 / 0.16);
         --code-bg: var(--blue-deep);
         --pill-bg: rgb(255 255 255 / 0.12);
 
