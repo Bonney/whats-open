@@ -11,19 +11,19 @@
     "instagram": "https://www.instagram.com/mainstreetmarkets/",
     "order": "https://order.toasttab.com/online/main-street-markets-435-main-street",
     "tags": [
-        "Café",
-        "Takeout",
-        "Locally Sourced",
-        "Healthy",
-        "Sandwiches"
+        "café",
+        "takeout",
+        "locally sourced",
+        "healthy",
+        "sandwiches"
     ],
     "hours": {
-        "mon": ["8 am - 5 pm"],
-        "tue": ["8 am - 5 pm"],
-        "wed": ["8 am - 5 pm"],
-        "thr": ["8 am - 5 pm"],
-        "fri": ["8 am - 5 pm"],
-        "sat": ["9 am - 5 pm"],
-        "sun": []
+        "mon": ["7 am - 5 pm"],
+        "tue": ["7 am - 5 pm"],
+        "wed": ["7 am - 5 pm"],
+        "thr": ["7 am - 5 pm"],
+        "fri": ["7 am - 5 pm"],
+        "sat": ["8 am - 4 pm"],
+        "sun": ["8 am - 2 pm"]
     }
 }

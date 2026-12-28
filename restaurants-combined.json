@@ -67,7 +67,7 @@
         "breakfast"
     ],
     "hours": {
-        "mon": ["7 am - 2 pm"],
+        "mon": [],
         "tue": [],
         "wed": ["7 am - 2 pm"],
         "thr": ["7 am - 2 pm"],
@@ -842,20 +842,20 @@
     "instagram": "https://www.instagram.com/mainstreetmarkets/",
     "order": "https://order.toasttab.com/online/main-street-markets-435-main-street",
     "tags": [
-        "Café",
-        "Takeout",
-        "Locally Sourced",
-        "Healthy",
-        "Sandwiches"
+        "café",
+        "takeout",
+        "locally sourced",
+        "healthy",
+        "sandwiches"
     ],
     "hours": {
-        "mon": ["8 am - 5 pm"],
-        "tue": ["8 am - 5 pm"],
-        "wed": ["8 am - 5 pm"],
-        "thr": ["8 am - 5 pm"],
-        "fri": ["8 am - 5 pm"],
-        "sat": ["9 am - 5 pm"],
-        "sun": []
+        "mon": ["7 am - 5 pm"],
+        "tue": ["7 am - 5 pm"],
+        "wed": ["7 am - 5 pm"],
+        "thr": ["7 am - 5 pm"],
+        "fri": ["7 am - 5 pm"],
+        "sat": ["8 am - 4 pm"],
+        "sun": ["8 am - 2 pm"]
     }
 },{
     "id": "maine-lobster-club-rockland",
@@ -1145,11 +1145,11 @@
     "hours": {
         "mon": [],
         "tue": [],
-        "wed": ["11:30 am - 8:30 pm"],
-        "thr": ["11:30 am - 8:30 pm"],
-        "fri": ["11:30 am - 9 pm"],
-        "sat": ["12 pm - 9 pm"],
-        "sun": ["12 pm - 8:30 pm"]
+        "wed": ["11:30 am - 3 pm", "4 pm - 8 pm"],
+        "thr": ["11:30 am - 3 pm", "4 pm - 8 pm"],
+        "fri": ["11:30 am - 3 pm", "4 pm - 8:30 pm"],
+        "sat": ["11:30 am - 3 pm", "4 pm - 8:30 pm"],
+        "sun": ["11:30 am - 3 pm", "4 pm - 8 pm"]
     }
 },{
     "id": "ruckus-donuts-rockland",
@@ -1259,7 +1259,7 @@
     "lat": 44.101442,
     "lng": -69.108924,
     "phone": "207-466-9211",
-    "url": "https://www.facebook.com/p/The-Idle-Hour-61590194527736/",
+    "url": "https://www.idlehourmaine.com/",
     "facebook": "https://www.facebook.com/p/The-Idle-Hour-61590194527736/",
     "instagram": "https://www.instagram.com/theidlehourmaine/",
     "order": "",
@@ -1453,7 +1453,7 @@
     "lat": 44.078837,
     "lng": -69.183297,
     "phone": "207-354-0040",
-    "url": "https://athenspizza.hrpos.heartland.us/menu",
+    "url": "https://www.theathenspizza.com/",
     "facebook": "https://www.facebook.com/theathenspizza/",
     "instagram": "https://www.instagram.com/athenspizzeria/",
     "order": "https://athenspizza.hrpos.heartland.us/menu",

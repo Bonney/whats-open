@@ -15,7 +15,7 @@
         "breakfast"
     ],
     "hours": {
-        "mon": ["7 am - 2 pm"],
+        "mon": [],
         "tue": [],
         "wed": ["7 am - 2 pm"],
         "thr": ["7 am - 2 pm"],
