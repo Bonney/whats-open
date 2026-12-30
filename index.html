@@ -16,11 +16,12 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='6'%20fill='%23f3f8f5'/%3E%3Ccircle%20cx='16'%20cy='16'%20r='6.5'%20fill='none'%20stroke='%231f5c46'%20stroke-width='2.5'/%3E%3Cg%20stroke='%231f5c46'%20stroke-width='2.5'%20stroke-linecap='round'%3E%3Cpath%20d='M16%203v3.5M16%2025.5V29M3%2016h3.5M25.5%2016H29M6.7%206.7l2.5%202.5M22.8%2022.8l2.5%202.5M25.3%206.7l-2.5%202.5M9.2%2022.8l-2.5%202.5'/%3E%3C/g%3E%3C/svg%3E">
 
   <link rel="preload" href="fonts/DMSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="restaurants-combined.json" as="fetch" crossorigin>
 
   <link rel="stylesheet" href="colors.css">
-  <link rel="stylesheet" href="pylon.css">
   <link rel="stylesheet" href="typography.css">
   <link rel="stylesheet" href="stylesheet.css">
+  <noscript><style>.controls, #loading { display: none; }</style></noscript>
 </head>
 
 <body>
@@ -28,28 +29,45 @@
 
   <header class="topbar">
     <div class="topbar__inner">
-      <div class="searchbar">
-        <label class="u-visually-hidden" for="search-input">Search listings</label>
-        <input
-          type="search"
-          id="search-input"
-          class="searchbar__input"
-          placeholder="Search name, address, description, or tag…"
-          autocomplete="off"
-        >
+      <div class="wordmark">
+        <h1 class="wordmark__name">Who’s Open</h1>
+        <p class="wordmark__where">Eating out in Midcoast Maine</p>
       </div>
-      <div class="viewswitch" role="group" aria-label="View">
-        <button type="button" class="chip" data-view="list" aria-pressed="true">List</button>
-        <button type="button" class="chip" data-view="map" aria-pressed="false">Map</button>
+      <div class="controls" role="search" aria-label="Search and filter listings">
+        <div class="searchbar">
+          <label class="u-visually-hidden" for="search-input">Search by name, town, dish, or tag</label>
+          <input
+            type="search"
+            id="search-input"
+            class="searchbar__input"
+            placeholder="Search places…"
+            autocomplete="off"
+            enterkeyhint="search"
+          >
+        </div>
+        <div class="viewswitch" role="group" aria-label="View">
+          <button type="button" data-view="list" aria-pressed="true">List</button>
+          <button type="button" data-view="map" aria-pressed="false">Map</button>
+        </div>
+        <div class="quickfilters" role="group" aria-label="Filter by hours and town">
+          <button type="button" class="chip chip--open" data-toggle="open" aria-pressed="false">Open now</button>
+          <button type="button" class="chip" data-toggle="openToday" aria-pressed="false">Open today</button>
+          <span class="townpick">
+            <label class="u-visually-hidden" for="town-select">Town</label>
+            <select id="town-select" class="chip">
+              <option value="">All towns</option>
+            </select>
+          </span>
+        </div>
+        <div class="tagnav" role="group" aria-label="Filter by tag">
+          <div class="tagnav__scroll" id="tagnav-scroll"></div>
+        </div>
       </div>
-      <nav class="tagnav" aria-label="Filter listings">
-        <div class="tagnav__scroll" id="tagnav-scroll"></div>
-      </nav>
     </div>
   </header>
 
-  <main class="guide" id="guide">
-    <p class="guide__message" id="loading">Gathering the listings&hellip;</p>
+  <main class="guide" id="guide" tabindex="-1">
+    <p class="guide__message" id="loading" role="status">Gathering the listings&hellip;</p>
     <noscript>
       <p class="guide__message">
         This guide assembles itself in the browser from a small set of JSON
@@ -57,6 +75,11 @@
         at <a href="restaurants-combined.json">restaurants-combined.json</a>.
       </p>
     </noscript>
+
+    <div class="results" id="results" tabindex="-1" hidden>
+      <p><span id="results-count" role="status"></span> <span class="results__clock" id="results-clock"></span></p>
+      <button type="button" class="button" data-clear hidden>Clear filters</button>
+    </div>
 
     <section class="mapview" id="mapview" aria-label="Map of the listings" hidden>
       <div class="mapview__map" id="map"></div>
@@ -80,36 +103,18 @@
         <tbody id="board-body"></tbody>
       </table>
       <div class="cards" id="cards"></div>
-      <p class="guide__message" id="empty" hidden>Nothing matches those filters.</p>
+      <div class="guide__message" id="empty" hidden>
+        <p id="empty-text"></p>
+        <button type="button" class="button" data-clear>Show all places</button>
+      </div>
     </div>
 
   </main>
 
   <footer class="colophon">
-    <p>Made in Maine. Corrections and additions are welcome.</p>
-    <p id="colophon-count"></p>
+    <p>Hours shift with the season and around holidays, so call ahead before a long drive.</p>
+    <p>Made in Maine. Spotted a mistake or a missing place? <a href="https://github.com/Bonney/whats-open/issues">Send a correction</a>.</p>
   </footer>
-
-  <template id="tpl-card">
-    <article class="place">
-      <div class="place__head">
-        <h3 class="place__name"><a class="place__link" data-name></a></h3>
-        <p class="place__status" data-status hidden></p>
-      </div>
-      <p class="place__town" data-town hidden></p>
-      <p class="place__tags" data-tags hidden></p>
-      <p class="place__desc" data-desc hidden></p>
-      <p class="place__contact">
-        <a class="place__addr" data-addr rel="noopener" hidden></a>
-        <a class="place__phone" data-phone hidden></a>
-        <a class="place__web" data-web rel="noopener" hidden>Web</a>
-        <a class="place__facebook" data-facebook rel="noopener" hidden>Facebook</a>
-        <a class="place__instagram" data-instagram rel="noopener" hidden>Instagram</a>
-        <a class="place__order" data-order rel="noopener" hidden>Order online</a>
-      </p>
-      <dl class="hours" data-hours aria-label="Weekly hours"></dl>
-    </article>
-  </template>
 
   <script src="script.js" defer></script>
 </body>

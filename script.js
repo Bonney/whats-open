@@ -1,10 +1,10 @@
 /* ==========================================================================
    Midcoast Maine — builds the guide from restaurants-combined.json.
 
-   Progressive enhancement: the page ships as a slim top bar (the tag
-   nav-bar) and an empty <main>. This script assembles the listings as a
-   sortable table on wide screens and a card list on narrow ones, works out
-   who's open right now, and wires up the tag filters. A second "Map" view
+   Progressive enhancement: the page ships as a slim top bar (wordmark,
+   search, filters) and an empty <main>. This script assembles the listings
+   as a sortable table on wide screens and a card list on narrow ones, works
+   out who's open right now in Maine, and wires up the filters. A "Map" view
    plots the same filtered list on an OpenStreetMap (Leaflet, loaded only
    when the map is first opened), coloured by open / opens later / closed.
    No framework, no build step.
@@ -31,7 +31,11 @@ const TOWNS = [
   { key: "camden", name: "Camden" },
 ];
 
-const ACRONYMS = { bbq: "BBQ" };
+// Tag words that don't take a plain leading capital.
+const TAG_WORDS = { bbq: "BBQ", to: "to" };
+
+// The listings keep Maine time, wherever the reader happens to be.
+const TIME_ZONE = "America/New_York";
 
 const SORT_KEYS = ["name", "town", "cuisine"];
 
@@ -48,19 +52,18 @@ const MAP_LABEL_ZOOM = 15;
 
 let TAG_EMOJI = {};
 let PLACES = [];
-const NOW = new Date();
+let NOW = maineNow();
 
 const state = {
   open: false,
   openToday: false,
+  town: "",
   tags: new Set(),
   query: "",
   sortKey: "name",
   sortDir: "asc",
   view: "list",
 };
-
-init();
 
 async function init() {
   const loading = document.getElementById("loading");
@@ -72,15 +75,23 @@ async function init() {
     ]);
     TAG_EMOJI = normalizeTags(tags);
     PLACES = (Array.isArray(places) ? places : []).map(enrich);
-    loading?.remove();
-    setup();
   } catch (err) {
     console.error("Could not load the guide:", err);
-    if (loading) {
-      loading.textContent =
-        "The listings could not be loaded just now — please try again in a moment.";
-    }
+    const retry = make("button", "button", "Try again");
+    retry.type = "button";
+    retry.addEventListener("click", () => {
+      loading.textContent = "Gathering the listings…";
+      init();
+    });
+    loading.replaceChildren(
+      "The listings didn’t load. Check your connection, then try again. ",
+      retry
+    );
+    return;
   }
+
+  loading.remove();
+  setup();
 }
 
 async function fetchJSON(url) {
@@ -104,23 +115,18 @@ function enrich(place) {
   const tagList = (place.tags || [])
     .filter(Boolean)
     .map((t) => String(t).toLowerCase());
-  const searchText = [
-    place.name,
-    place.address,
-    place.description,
-    town ? town.name : "",
-    ...tagList,
-  ]
-    .filter(Boolean)
-    .join(" \n ")
-    .toLowerCase();
+  const searchText = searchable(
+    [place.name, place.address, place.description, town?.name, ...tagList]
+      .filter(Boolean)
+      .join(" \n ")
+  );
   return {
     ...place,
     townKey: town ? town.key : "",
     townName: town ? town.name : "",
     tagList,
     searchText,
-    status: statusFor(place.hours || {}, NOW),
+    status: statusFor(place.hours || {}),
     sortName: sortName(place.name),
     coords: coordsOf(place),
   };
@@ -129,20 +135,54 @@ function enrich(place) {
 /* -------------------------------------------------------------------------- */
 
 function setup() {
-  const board = document.getElementById("board");
-
   readURL();
 
-  buildTagNav();
+  buildFilters();
   wireViewSwitch();
   wireSearch();
   wireSorting();
-  markTodayColumn();
   trackTopbar();
 
-  board.hidden = false;
+  document.body.classList.add("is-ready");
+  document.getElementById("results").hidden = false;
+  writeClock();
   applyAndRender();
+
   WIDE.addEventListener("change", applyAndRender);
+  // Paper always gets the cards, even from the table or the map.
+  addEventListener("beforeprint", () => renderCards(currentList()));
+
+  // Keep "open now" true for as long as the page stays open.
+  setInterval(tick, 30_000);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) tick();
+  });
+}
+
+function tick() {
+  const before = NOW;
+  NOW = maineNow();
+  if (NOW.dow === before.dow && NOW.mins === before.mins) return;
+  writeClock();
+
+  let changed = false;
+  for (const p of PLACES) {
+    const status = statusFor(p.hours || {});
+    if (status.text === p.status.text) continue;
+    changed = true;
+    p.status = status;
+    for (const cache of [ROWS, CARDS]) {
+      const node = cache.get(p)?.querySelector(".place__status");
+      if (node) paintStatus(node, status);
+    }
+  }
+  // A new day moves the "today" highlight, so everything is rebuilt.
+  if (NOW.dow !== before.dow) {
+    ROWS.clear();
+    CARDS.clear();
+    changed = true;
+  }
+  if (changed) applyAndRender();
 }
 
 /* --- List / Map view switch ---------------------------------------------- */
@@ -170,11 +210,19 @@ function wireSearch() {
   });
 }
 
-/* --- The tag nav-bar ---------------------------------------------------- */
+/* --- The filters: open now / open today, town, tags ----------------------- */
 
-function buildTagNav() {
-  const scroll = document.getElementById("tagnav-scroll");
-  if (!scroll) return;
+function buildFilters() {
+  const town = document.getElementById("town-select");
+  for (const t of TOWNS) {
+    if (PLACES.some((p) => p.townKey === t.key)) {
+      town.append(new Option(t.name, t.key));
+    }
+  }
+  town.addEventListener("change", () => {
+    state.town = town.value;
+    applyAndRender();
+  });
 
   const freq = new Map();
   for (const p of PLACES) {
@@ -184,46 +232,62 @@ function buildTagNav() {
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
     .map(([t]) => t);
 
-  const openBtn = chip("Open now", { "data-open": "" });
-  openBtn.classList.add("chip--open");
-  scroll.append(openBtn);
-
-  const openTodayBtn = chip("Open today", { "data-open-today": "" });
-  scroll.append(openTodayBtn);
-
+  const scroll = document.getElementById("tagnav-scroll");
   for (const t of tags) {
-    const emoji = TAG_EMOJI[t];
-    scroll.append(
-      chip((emoji ? emoji + " " : "") + titleCase(t), { "data-tag": t })
-    );
+    const btn = make("button", "chip");
+    btn.type = "button";
+    btn.dataset.tag = t;
+    btn.append(...tagLabel(t));
+    scroll.append(btn);
   }
-
-  const clearBtn = chip("Clear", { "data-clear": "" });
-  clearBtn.classList.add("chip--clear");
-  clearBtn.hidden = true;
-  scroll.append(clearBtn);
-
   scroll.addEventListener("click", (e) => {
-    const btn = e.target.closest("button");
-    if (!btn) return;
-    if (btn.hasAttribute("data-open")) {
-      state.open = !state.open;
-    } else if (btn.hasAttribute("data-open-today")) {
-      state.openToday = !state.openToday;
-    } else if (btn.hasAttribute("data-tag")) {
-      const t = btn.dataset.tag;
-      if (state.tags.has(t)) state.tags.delete(t);
-      else state.tags.add(t);
-    } else if (btn.hasAttribute("data-clear")) {
-      state.open = false;
-      state.openToday = false;
-      state.tags.clear();
-      state.query = "";
-      const input = document.getElementById("search-input");
-      if (input) input.value = "";
-    }
+    const t = e.target.closest("button")?.dataset.tag;
+    if (!t) return;
+    if (!state.tags.delete(t)) state.tags.add(t);
     applyAndRender();
   });
+
+  for (const btn of document.querySelectorAll("[data-toggle]")) {
+    btn.addEventListener("click", () => {
+      state[btn.dataset.toggle] = !state[btn.dataset.toggle];
+      applyAndRender();
+    });
+  }
+  for (const btn of document.querySelectorAll("[data-clear]")) {
+    btn.addEventListener("click", clearFilters);
+  }
+}
+
+function isFiltering() {
+  return Boolean(
+    state.open || state.openToday || state.town || state.tags.size || state.query
+  );
+}
+
+function clearFilters() {
+  state.open = false;
+  state.openToday = false;
+  state.town = "";
+  state.tags.clear();
+  state.query = "";
+  const input = document.getElementById("search-input");
+  input.value = "";
+  applyAndRender();
+  // The button just pressed is now hidden; don't strand keyboard focus.
+  document.getElementById("results").focus();
+}
+
+// Reflect the state (which may have come from the URL) in the controls.
+function syncFilters() {
+  for (const btn of document.querySelectorAll("[data-toggle]")) {
+    btn.setAttribute("aria-pressed", String(state[btn.dataset.toggle]));
+  }
+  for (const btn of document.querySelectorAll("#tagnav-scroll button")) {
+    btn.setAttribute("aria-pressed", String(state.tags.has(btn.dataset.tag)));
+  }
+  const town = document.getElementById("town-select");
+  town.value = state.town;
+  town.classList.toggle("is-active", Boolean(state.town));
 }
 
 /* --- Sortable table headers ------------------------------------------------ */
@@ -247,44 +311,40 @@ function wireSorting() {
 
 // Flag today's weekday column in the table header so it reads as "current".
 function markTodayColumn() {
-  const todayKey = DAY_KEYS[NOW.getDay()];
-  document
-    .querySelector(`.board__table thead th.board__day[data-day="${todayKey}"]`)
-    ?.classList.add("is-today");
+  for (const th of document.querySelectorAll(".board__table th[data-day]")) {
+    const today = th.dataset.day === todayKey();
+    th.classList.toggle("is-today", today);
+    if (today) th.setAttribute("aria-current", "date");
+    else th.removeAttribute("aria-current");
+  }
 }
 
-// Keep the sticky table header sitting just under the (variable-height) topbar.
+// The map view fills whatever the (variable-height) topbar leaves.
 function trackTopbar() {
   const bar = document.querySelector(".topbar");
-  if (!bar) return;
-  const set = () =>
+  new ResizeObserver(() => {
     document.documentElement.style.setProperty(
       "--topbar-h",
       bar.offsetHeight + "px"
     );
-  set();
-  addEventListener("resize", set);
+  }).observe(bar);
 }
 
 /* --- Filter, sort, render --------------------------------------------------- */
 
 function currentList() {
-  const todayKey = DAY_KEYS[NOW.getDay()];
+  const terms = searchable(state.query).split(/\s+/).filter(Boolean);
   const list = PLACES.filter((p) => {
     if (state.open && p.status.state !== "open") return false;
-    if (state.openToday && !((p.hours && p.hours[todayKey]) || []).length) {
-      return false;
-    }
+    if (state.openToday && !rangesOn(p, todayKey()).length) return false;
+    if (state.town && p.townKey !== state.town) return false;
     if (
       state.tags.size &&
       ![...state.tags].some((t) => p.tagList.includes(t))
     ) {
       return false;
     }
-    if (state.query && !p.searchText.includes(state.query.toLowerCase())) {
-      return false;
-    }
-    return true;
+    return terms.every((term) => p.searchText.includes(term));
   });
 
   const dir = state.sortDir === "asc" ? 1 : -1;
@@ -323,27 +383,14 @@ function applyAndRender() {
     btn.setAttribute("aria-pressed", String(btn.dataset.view === state.view));
   }
 
-  renderTable(list);
-  renderCards(list);
-  document.getElementById("empty").hidden = list.length > 0;
+  // Only one of the two is ever on screen, so only build that one.
+  if (WIDE.matches) renderTable(list);
+  else renderCards(list);
+  renderEmpty(list);
   if (onMap) renderMap(list);
 
-  const filtering =
-    state.open ||
-    state.openToday ||
-    state.tags.size > 0 ||
-    state.query.length > 0;
-  for (const btn of document.querySelectorAll("#tagnav-scroll button")) {
-    if (btn.hasAttribute("data-open")) {
-      btn.setAttribute("aria-pressed", String(state.open));
-    } else if (btn.hasAttribute("data-open-today")) {
-      btn.setAttribute("aria-pressed", String(state.openToday));
-    } else if (btn.hasAttribute("data-tag")) {
-      btn.setAttribute("aria-pressed", String(state.tags.has(btn.dataset.tag)));
-    } else if (btn.hasAttribute("data-clear")) {
-      btn.hidden = !filtering;
-    }
-  }
+  syncFilters();
+  writeResults(list);
 
   for (const th of document.querySelectorAll(".board__table th[data-sort]")) {
     th.setAttribute(
@@ -356,305 +403,288 @@ function applyAndRender() {
     );
   }
 
-  writeColophon(list.length);
   writeURL();
 }
 
+// Each listing's row and card is built once, then reused on every filter.
+const ROWS = new Map();
+const CARDS = new Map();
+
+function fill(wrap, list, cache, build) {
+  const nodes = list.map((p) => {
+    if (!cache.has(p)) cache.set(p, build(p));
+    return cache.get(p);
+  });
+  // Leave an unchanged list alone, so focus and selection survive.
+  const same =
+    nodes.length === wrap.children.length &&
+    nodes.every((node, i) => node === wrap.children[i]);
+  if (!same) wrap.replaceChildren(...nodes);
+}
+
 function renderTable(list) {
-  const body = document.getElementById("board-body");
-  body.replaceChildren();
-  const todayKey = DAY_KEYS[NOW.getDay()];
+  markTodayColumn();
+  fill(document.getElementById("board-body"), list, ROWS, buildRow);
+}
 
-  for (const p of list) {
-    const tr = document.createElement("tr");
-    tr.dataset.state = p.status.state;
+function renderCards(list) {
+  fill(document.getElementById("cards"), list, CARDS, buildCard);
+}
 
-    tr.append(boardNameCell(p));
+function buildRow(place) {
+  const tr = make("tr");
+  tr.append(boardNameCell(place));
 
-    for (const [key] of WEEK) {
-      const td = document.createElement("td");
-      td.className = "board__day";
-      if (key === todayKey) td.classList.add("is-today");
-
-      const ranges = (p.hours && p.hours[key]) || [];
-      if (!ranges.length) {
-        td.textContent = "–";
-        td.dataset.closed = "";
-      } else {
-        for (const raw of ranges) {
-          const parsed = parseRange(raw);
-          const span = document.createElement("span");
-          span.className = "board__day-range";
-          span.title = raw;
-          span.textContent = parsed ? formatRange(parsed, true) : raw;
-          td.append(span);
-        }
-      }
-      tr.append(td);
+  for (const [key] of WEEK) {
+    const td = make("td", "board__day");
+    if (key === todayKey()) td.classList.add("is-today");
+    const ranges = rangesOn(place, key);
+    if (!ranges.length) {
+      const dash = make("span", "", "–");
+      dash.setAttribute("aria-hidden", "true");
+      td.append(dash, make("span", "u-visually-hidden", "Closed"));
+      td.dataset.closed = "";
     }
-
-    body.append(tr);
+    for (const raw of ranges) {
+      const parsed = parseRange(raw);
+      const span = make(
+        "span",
+        "board__day-range",
+        parsed ? formatRange(parsed, true) : raw
+      );
+      span.title = raw;
+      td.append(span);
+    }
+    tr.append(td);
   }
+  return tr;
 }
 
 // The table's name cell — a condensed rendering of the same info as a card
 // (name, status, tags, description, contact), minus the weekly hours, which
 // the table already shows as its own seven day columns.
 function boardNameCell(place) {
-  const cell = document.createElement("th");
+  const cell = make("th", "board__name");
   cell.scope = "row";
-  cell.className = "board__name";
 
-  const head = document.createElement("div");
-  head.className = "board__name-head";
-  head.append(nameNode(place));
-  const status = document.createElement("span");
-  status.className = "place__status";
-  status.dataset.state = place.status.state;
-  if (place.status.closingSoon) status.dataset.closingSoon = "";
-  status.textContent = place.status.text;
-  head.append(status);
+  const head = make("div", "place__head");
+  const name = nameNode(place);
+  // Announce just the name as the row's header, not the whole cell.
+  name.id = "row-" + place.id;
+  cell.setAttribute("aria-labelledby", name.id);
+  head.append(name, statusNode(place));
   cell.append(head);
 
-  if (place.tagList.length) {
-    const tags = document.createElement("p");
-    tags.className = "place__tags";
-    for (const tag of place.tagList) {
-      const span = document.createElement("span");
-      span.className = "tag";
-      const emoji = TAG_EMOJI[tag];
-      span.textContent = (emoji ? emoji + " " : "") + titleCase(tag);
-      tags.append(span);
-    }
-    cell.append(tags);
-  }
-
+  if (place.tagList.length) cell.append(tagsNode(place));
   if (place.description) {
-    const desc = document.createElement("p");
-    desc.className = "place__desc";
-    desc.textContent = place.description;
-    cell.append(desc);
+    cell.append(make("p", "place__desc", place.description));
   }
-
-  if (hasContact(place)) {
-    const contact = document.createElement("p");
-    contact.className = "place__contact";
-    if (place.address) {
-      const addr = document.createElement("a");
-      addr.className = "place__addr";
-      addr.textContent = shortAddress(place.address);
-      addr.href =
-        "https://www.google.com/maps/search/?api=1&query=" +
-        encodeURIComponent(place.address);
-      addr.target = "_blank";
-      addr.rel = "noopener";
-      contact.append(addr);
-    }
-    if (place.phone) {
-      const phone = document.createElement("a");
-      phone.className = "place__phone";
-      phone.textContent = place.phone;
-      phone.href = "tel:" + place.phone.replace(/[^\d+]/g, "");
-      contact.append(phone);
-    }
-    for (const link of contactLinks(place)) contact.append(link);
-    cell.append(contact);
-  }
-
+  cell.append(contactNode(place));
   return cell;
 }
 
-// Whether a place has anything to show in its .place__contact line.
-function hasContact(place) {
-  return Boolean(
-    place.address ||
-      place.phone ||
-      place.url ||
-      place.facebook ||
-      place.instagram ||
-      place.order
-  );
-}
-
-// The web / Facebook / Instagram / online-order links, in that order —
-// shared between the card and the table's condensed name cell.
-function contactLinks(place) {
-  const specs = [
-    ["place__web", "url", "Web"],
-    ["place__facebook", "facebook", "Facebook"],
-    ["place__instagram", "instagram", "Instagram"],
-    ["place__order", "order", "Order online"],
-  ];
-  const links = [];
-  for (const [cls, field, label] of specs) {
-    if (!place[field]) continue;
-    const a = document.createElement("a");
-    a.className = cls;
-    a.textContent = label;
-    a.href = place[field];
-    a.target = "_blank";
-    a.rel = "noopener";
-    links.push(a);
-  }
-  return links;
-}
-
-function renderCards(list) {
-  const wrap = document.getElementById("cards");
-  wrap.replaceChildren();
-  for (const p of list) wrap.append(buildCard(p));
-}
-
 function buildCard(place) {
-  const tpl = document.getElementById("tpl-card");
-  const el = tpl.content.firstElementChild.cloneNode(true);
+  const card = make("article", "place");
 
-  // Name — a link when we have a URL, plain text otherwise.
-  el.querySelector("[data-name]").replaceWith(nameNode(place));
+  const head = make("div", "place__head");
+  const heading = make("h2", "place__name");
+  heading.append(nameNode(place));
+  head.append(heading, statusNode(place));
+  card.append(head);
 
-  // Open / closed status
-  const statusEl = el.querySelector("[data-status]");
-  statusEl.textContent = place.status.text;
-  statusEl.dataset.state = place.status.state;
-  if (place.status.closingSoon) statusEl.dataset.closingSoon = "";
-  statusEl.hidden = false;
-  el.dataset.open = String(place.status.state === "open");
-
-  // Town
-  const townEl = el.querySelector("[data-town]");
-  if (place.townName) {
-    townEl.textContent = place.townName;
-    townEl.hidden = false;
+  if (place.townName || place.tagList.length) {
+    card.append(tagsNode(place, place.townName));
   }
-
-  // Tags
-  const tagsEl = el.querySelector("[data-tags]");
-  if (place.tagList.length) {
-    for (const tag of place.tagList) {
-      const span = document.createElement("span");
-      span.className = "tag";
-      const emoji = TAG_EMOJI[tag];
-      span.textContent = (emoji ? emoji + " " : "") + titleCase(tag);
-      tagsEl.append(span);
-    }
-    tagsEl.hidden = false;
-  }
-
-  // Description (rare, but a few have one)
-  const descEl = el.querySelector("[data-desc]");
   if (place.description) {
-    descEl.textContent = place.description;
-    descEl.hidden = false;
+    card.append(make("p", "place__desc", place.description));
   }
+  card.append(contactNode(place), ...weekNodes(place));
+  return card;
+}
 
-  // Contact
-  const addrEl = el.querySelector("[data-addr]");
-  if (place.address) {
-    addrEl.textContent = shortAddress(place.address);
-    addrEl.href =
-      "https://www.google.com/maps/search/?api=1&query=" +
-      encodeURIComponent(place.address);
-    addrEl.target = "_blank";
-    addrEl.hidden = false;
-  }
-  const phoneEl = el.querySelector("[data-phone]");
-  if (place.phone) {
-    phoneEl.textContent = place.phone;
-    phoneEl.href = "tel:" + place.phone.replace(/[^\d+]/g, "");
-    phoneEl.hidden = false;
-  }
-  const linkFields = [
-    ["[data-web]", place.url],
-    ["[data-facebook]", place.facebook],
-    ["[data-instagram]", place.instagram],
-    ["[data-order]", place.order],
-  ];
-  for (const [selector, href] of linkFields) {
-    if (!href) continue;
-    const a = el.querySelector(selector);
-    a.href = href;
-    a.hidden = false;
-  }
-  if (!hasContact(place)) {
-    el.querySelector(".place__contact").remove();
-  }
-
-  // Weekly schedule
-  const dl = el.querySelector("[data-hours]");
-  const todayKey = DAY_KEYS[NOW.getDay()];
-  for (const [key, short, long] of WEEK) {
-    const row = document.createElement("div");
-    row.className = "hours__day";
-    if (key === todayKey) row.classList.add("is-today");
-
-    const dt = document.createElement("dt");
-    const abbr = document.createElement("abbr");
-    abbr.title = long;
-    abbr.textContent = short;
-    dt.append(abbr);
-
-    const dd = document.createElement("dd");
-    const ranges = (place.hours && place.hours[key]) || [];
-    if (!ranges.length) {
-      dd.textContent = "Closed";
-      dd.dataset.closed = "";
-    } else {
-      for (const raw of ranges) {
-        const parsed = parseRange(raw);
-        const span = document.createElement("span");
-        span.className = "hours__val";
-        span.title = raw;
-        if (parsed) {
-          span.append(
-            labelled("is-long", formatRange(parsed)),
-            labelled("is-compact", formatRange(parsed, true))
-          );
-        } else {
-          span.textContent = raw;
-        }
-        dd.append(span);
-      }
-    }
-    row.append(dt, dd);
-    dl.append(row);
-  }
+// The weekly schedule. On a narrow card it folds down to today's hours
+// behind a button; wider cards and paper always show the whole week.
+function weekNodes(place) {
+  const dl = make("dl", "hours");
+  dl.id = "hours-" + place.id;
   dl.setAttribute(
     "aria-label",
     `Weekly hours for ${place.name || "this listing"}`
   );
 
+  for (const [key, short, long] of WEEK) {
+    const row = make("div", "hours__day");
+    if (key === todayKey()) row.classList.add("is-today");
+
+    const dt = make("dt");
+    const abbr = make("abbr", "", short);
+    abbr.title = long;
+    dt.append(abbr);
+
+    const dd = make("dd");
+    const ranges = rangesOn(place, key);
+    if (!ranges.length) {
+      dd.textContent = "Closed";
+      dd.dataset.closed = "";
+    }
+    for (const raw of ranges) {
+      const parsed = parseRange(raw);
+      const span = make("span", "hours__val", parsed ? "" : raw);
+      span.title = raw;
+      if (parsed) {
+        span.append(
+          make("span", "is-long", formatRange(parsed)),
+          make("span", "is-compact", formatRange(parsed, true))
+        );
+      }
+      dd.append(span);
+    }
+    row.append(dt, dd);
+    dl.append(row);
+  }
+
+  const toggle = make("button", "hours__toggle");
+  toggle.type = "button";
+  toggle.setAttribute("aria-expanded", "false");
+  toggle.setAttribute("aria-controls", dl.id);
+  toggle.append(
+    make("span", "hours__today", "Today: " + todayHours(place)),
+    make("span", "hours__more", "Full week")
+  );
+  toggle.addEventListener("click", () => {
+    const open = toggle.getAttribute("aria-expanded") !== "true";
+    toggle.setAttribute("aria-expanded", String(open));
+  });
+  return [toggle, dl];
+}
+
+/* --- Pieces shared by the table, the cards, and the map popups ------------- */
+
+function make(tag, className = "", text = "") {
+  const el = document.createElement(tag);
+  if (className) el.className = className;
+  if (text) el.textContent = text;
   return el;
 }
 
 function nameNode(place) {
-  const el = document.createElement(place.url ? "a" : "span");
-  el.className = "place__link";
-  el.textContent = place.name || "Unnamed listing";
-  if (place.url) {
-    el.href = place.url;
-    el.target = "_blank";
-    el.rel = "noopener";
-  }
+  const name = place.name || "Unnamed listing";
+  return place.url
+    ? outLink("place__link", place.url, name)
+    : make("span", "place__link", name);
+}
+
+function outLink(className, href, text) {
+  const a = make("a", className, text);
+  a.href = href;
+  a.target = "_blank";
+  a.rel = "noopener";
+  return a;
+}
+
+function statusNode(place) {
+  const el = make("p", "place__status");
+  paintStatus(el, place.status);
   return el;
 }
 
-function chip(label, attrs) {
-  const b = document.createElement("button");
-  b.type = "button";
-  b.className = "chip";
-  b.setAttribute("aria-pressed", "false");
-  b.textContent = label;
-  for (const [k, v] of Object.entries(attrs)) b.setAttribute(k, v);
-  return b;
+function paintStatus(el, status) {
+  el.dataset.state = status.state;
+  el.toggleAttribute("data-closing-soon", Boolean(status.closingSoon));
+  el.textContent = status.text;
 }
 
-function writeColophon(shown) {
-  const el = document.getElementById("colophon-count");
-  if (!el) return;
+// The dot-separated line of tags, led by the town where there's one to show.
+function tagsNode(place, town = "") {
+  const p = make("p", "place__tags");
+  if (town) p.append(make("span", "tag place__town", town));
+  for (const tag of place.tagList) {
+    const span = make("span", "tag");
+    span.append(...tagLabel(tag));
+    p.append(span);
+  }
+  return p;
+}
+
+// A tag's emoji (decoration, so hidden from screen readers) and its name.
+function tagLabel(tag) {
+  const label = titleCase(tag);
+  if (!TAG_EMOJI[tag]) return [label];
+  const emoji = make("span", "tag__emoji", TAG_EMOJI[tag]);
+  emoji.setAttribute("aria-hidden", "true");
+  return [emoji, " " + label];
+}
+
+// Address, phone, and links. On the map the address becomes "Directions".
+function contactNode(place, directions = false) {
+  const p = make("p", "place__contact");
+  if (place.address) {
+    const q = encodeURIComponent(place.address);
+    p.append(
+      directions
+        ? outLink(
+            "place__addr",
+            "https://www.google.com/maps/dir/?api=1&destination=" + q,
+            "Directions"
+          )
+        : outLink(
+            "place__addr",
+            "https://www.google.com/maps/search/?api=1&query=" + q,
+            shortAddress(place.address)
+          )
+    );
+  }
+  if (place.phone) {
+    const phone = make("a", "place__phone", place.phone);
+    phone.href = "tel:" + place.phone.replace(/[^\d+]/g, "");
+    p.append(phone);
+  }
+  for (const [field, label] of [
+    ["url", "Website"],
+    ["facebook", "Facebook"],
+    ["instagram", "Instagram"],
+    ["order", "Order online"],
+  ]) {
+    if (!place[field]) continue;
+    const a = outLink("place__out", place[field], label);
+    a.setAttribute("aria-label", `${label}, ${place.name}`);
+    p.append(a);
+  }
+  p.hidden = !p.childElementCount;
+  return p;
+}
+
+/* --- The results line and the empty state ---------------------------------- */
+
+function writeResults(list) {
   const total = PLACES.length;
-  el.textContent =
-    (shown === total ? `${total} listings` : `${shown} of ${total} listings`) +
-    " · Rockland, Thomaston, Camden, Spruce Head & Port Clyde, Maine";
+  const open = list.filter((p) => p.status.state === "open").length;
+  const text =
+    (isFiltering() ? `${list.length} of ${total} places` : `${total} places`) +
+    (list.length && !state.open ? `, ${open} open now` : "");
+  // A live region: only touch it when there's something new to announce.
+  const el = document.getElementById("results-count");
+  if (el.textContent !== text) el.textContent = text;
+  // The empty state has its own button, so don't offer two.
+  document.querySelector("#results [data-clear]").hidden =
+    !isFiltering() || !list.length;
+}
+
+function writeClock() {
+  const day = WEEK.find(([key]) => key === todayKey())[2];
+  document.getElementById("results-clock").textContent =
+    `${day}, ${formatClock(NOW.mins)} in Maine`;
+}
+
+function renderEmpty(list) {
+  document.getElementById("empty").hidden = list.length > 0;
+  document.querySelector(".board__table").hidden = !list.length;
+  if (list.length) return;
+  const onlyOpen =
+    state.open && !state.town && !state.tags.size && !state.query;
+  document.getElementById("empty-text").textContent = onlyOpen
+    ? "Nothing in the guide is open right now."
+    : "No places match your search and filters.";
 }
 
 /* --- The map ------------------------------------------------------------- */
@@ -681,6 +711,8 @@ function loadLeaflet() {
     js.onload = resolve;
     js.onerror = () => {
       leafletLoading = null;
+      css.remove();
+      js.remove();
       reject(new Error("Leaflet failed to load"));
     };
     document.head.append(js);
@@ -694,14 +726,31 @@ async function renderMap(list) {
     await loadLeaflet();
   } catch (err) {
     console.error(err);
-    legend.textContent = "The map could not be loaded just now.";
+    const retry = make("button", "button", "Try again");
+    retry.type = "button";
+    retry.addEventListener("click", () => renderMap(currentList()));
+    legend.replaceChildren("The map didn’t load. ", retry);
+    document.getElementById("mapview").classList.add("is-failed");
     return;
   }
+  document.getElementById("mapview").classList.remove("is-failed");
   // The view may have changed while Leaflet was loading.
   if (!showsMap()) return;
 
   if (!MAP) {
-    MAP = L.map("map", { scrollWheelZoom: true });
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    MAP = L.map("map", {
+      scrollWheelZoom: false,
+      zoomAnimation: !still,
+      fadeAnimation: !still,
+      markerZoomAnimation: !still,
+    });
+    // On wide screens the map sits above the table, where a wheel over it
+    // should scroll the page; it only zooms once the map has been clicked.
+    MAP.on("focus", () => MAP.scrollWheelZoom.enable());
+    MAP.on("blur", () => {
+      if (WIDE.matches) MAP.scrollWheelZoom.disable();
+    });
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19,
       attribution:
@@ -710,6 +759,7 @@ async function renderMap(list) {
     MAP.setView([44.08, -69.12], 11);
     MAP.on("zoomend", syncMapLabels);
   }
+  if (!WIDE.matches) MAP.scrollWheelZoom.enable();
   MAP.invalidateSize();
 
   const mapped = list.filter((p) => p.coords);
@@ -789,73 +839,14 @@ function spreadDuplicates(places) {
 }
 
 function mapPopup(place) {
-  const el = document.createElement("div");
-  el.className = "pin__popup";
-
-  const head = document.createElement("div");
-  head.className = "place__head";
-  head.append(nameNode(place));
-  el.append(head);
-
-  const status = document.createElement("p");
-  status.className = "place__status";
-  status.dataset.state = place.status.state;
-  if (place.status.closingSoon) status.dataset.closingSoon = "";
-  status.textContent = place.status.text;
-  el.append(status);
-
-  const todayKey = DAY_KEYS[NOW.getDay()];
-  const ranges = (place.hours && place.hours[todayKey]) || [];
-  const today = document.createElement("p");
-  today.className = "pin__today";
-  today.textContent =
-    "Today: " +
-    (ranges.length
-      ? ranges
-          .map((raw) => {
-            const r = parseRange(raw);
-            return r ? formatRange(r) : raw;
-          })
-          .join(", ")
-      : "closed");
-  el.append(today);
-
-  if (place.tagList.length) {
-    const tags = document.createElement("p");
-    tags.className = "place__tags";
-    for (const tag of place.tagList) {
-      const span = document.createElement("span");
-      span.className = "tag";
-      const emoji = TAG_EMOJI[tag];
-      span.textContent = (emoji ? emoji + " " : "") + titleCase(tag);
-      tags.append(span);
-    }
-    el.append(tags);
-  }
-
-  const contact = document.createElement("p");
-  contact.className = "place__contact";
-  if (place.address) {
-    const addr = document.createElement("a");
-    addr.className = "place__addr";
-    addr.textContent = "Directions";
-    addr.href =
-      "https://www.google.com/maps/dir/?api=1&destination=" +
-      encodeURIComponent(place.address);
-    addr.target = "_blank";
-    addr.rel = "noopener";
-    contact.append(addr);
-  }
-  if (place.phone) {
-    const phone = document.createElement("a");
-    phone.className = "place__phone";
-    phone.textContent = place.phone;
-    phone.href = "tel:" + place.phone.replace(/[^\d+]/g, "");
-    contact.append(phone);
-  }
-  for (const link of contactLinks(place)) contact.append(link);
-  if (contact.childElementCount) el.append(contact);
-
+  const el = make("div", "pin__popup");
+  el.append(
+    nameNode(place),
+    statusNode(place),
+    make("p", "pin__today", "Today: " + todayHours(place))
+  );
+  if (place.tagList.length) el.append(tagsNode(place));
+  el.append(contactNode(place, true));
   return el;
 }
 
@@ -869,6 +860,7 @@ function writeMapLegend(list, mapped) {
     ["soon", "opens later today"],
     ["closed", "closed"],
   ]) {
+    if (!count[stateKey]) continue;
     const item = document.createElement("span");
     item.className = "mapview__key";
     item.dataset.state = stateKey;
@@ -894,6 +886,8 @@ function readURL() {
   const q = new URLSearchParams(location.search);
   if (q.get("open") === "1") state.open = true;
   if (q.get("today") === "1") state.openToday = true;
+  const town = q.get("town");
+  if (TOWNS.some((t) => t.key === town)) state.town = town;
   for (const t of q.getAll("tag")) state.tags.add(t.toLowerCase());
   const query = q.get("q");
   if (query) state.query = query;
@@ -912,6 +906,7 @@ function writeURL() {
   const q = new URLSearchParams();
   if (state.open) q.set("open", "1");
   if (state.openToday) q.set("today", "1");
+  if (state.town) q.set("town", state.town);
   for (const t of state.tags) q.append("tag", t);
   if (state.query) q.set("q", state.query);
   if (state.sortKey !== "name" || state.sortDir !== "asc") {
@@ -970,13 +965,6 @@ function formatRange({ start, end }, compact = false) {
   return `${trimmed}–${b}`;
 }
 
-function labelled(cls, text) {
-  const span = document.createElement("span");
-  span.className = cls;
-  span.textContent = text;
-  return span;
-}
-
 // Under this many minutes from closing, status reads "Closing soon" instead
 // of "Open" (state stays "open" — it still counts for the "Open now" filter).
 const CLOSING_SOON_MINUTES = 30;
@@ -990,40 +978,87 @@ function openStatus(endMin, mins) {
   };
 }
 
-function statusFor(hours, now) {
-  const dow = now.getDay();
-  const todayKey = DAY_KEYS[dow];
-  const yesterdayKey = DAY_KEYS[(dow + 6) % 7];
-  const mins = now.getHours() * 60 + now.getMinutes();
+function statusFor(hours) {
+  const { dow, mins } = NOW;
+  const on = (offset) =>
+    (hours[DAY_KEYS[(dow + offset + 7) % 7]] || [])
+      .map(parseRange)
+      .filter(Boolean)
+      .sort((a, b) => a.start - b.start);
 
   // Still open from a range that started yesterday and crossed midnight.
-  for (const raw of hours[yesterdayKey] || []) {
-    const r = parseRange(raw);
-    if (r && r.end > 1440 && mins < r.end - 1440) {
+  for (const r of on(-1)) {
+    if (r.end > 1440 && mins < r.end - 1440) {
       return openStatus(r.end - 1440, mins);
     }
   }
 
-  const today = (hours[todayKey] || []).map(parseRange).filter(Boolean);
-  let nextOpen = null;
-  for (const r of today) {
-    if (mins >= r.start && mins < r.end) {
-      return openStatus(r.end, mins);
-    }
-    if (mins < r.start && (nextOpen == null || r.start < nextOpen)) {
-      nextOpen = r.start;
+  for (const r of on(0)) {
+    if (mins >= r.start && mins < r.end) return openStatus(r.end, mins);
+    if (mins < r.start) {
+      return { state: "soon", text: `Opens ${formatClock(r.start)}` };
     }
   }
-  if (nextOpen != null) {
-    return { state: "soon", text: `Opens ${formatClock(nextOpen)}` };
+
+  // Done for today: say when it next opens. Day 7 is this weekday again.
+  for (let offset = 1; offset <= 7; offset++) {
+    const [next] = on(offset);
+    if (!next) continue;
+    const day = WEEK.find(([key]) => key === DAY_KEYS[(dow + offset) % 7])[1];
+    const when =
+      offset === 1 ? "tomorrow" : offset === 7 ? `next ${day}` : day;
+    return {
+      state: "closed",
+      text: `Closed · opens ${when} ${formatClock(next.start)}`,
+    };
   }
-  if ((hours[todayKey] || []).length) {
-    return { state: "closed", text: "Closed now" };
+  return { state: "closed", text: "Closed until further notice" };
+}
+
+// The day of the week (0 = Sunday) and minutes past midnight, in Maine.
+function maineNow() {
+  const parts = {};
+  for (const { type, value } of new Intl.DateTimeFormat("en-US", {
+    timeZone: TIME_ZONE,
+    weekday: "short",
+    hour: "numeric",
+    minute: "numeric",
+    hourCycle: "h23",
+  }).formatToParts(new Date())) {
+    parts[type] = value;
   }
-  return { state: "closed", text: "Closed today" };
+  return {
+    dow: DAY_KEYS.findIndex((k) => parts.weekday.toLowerCase().startsWith(k.slice(0, 2))),
+    mins: Number(parts.hour) * 60 + Number(parts.minute),
+  };
+}
+
+function todayKey() {
+  return DAY_KEYS[NOW.dow];
+}
+
+function rangesOn(place, key) {
+  return (place.hours && place.hours[key]) || [];
+}
+
+function todayHours(place) {
+  const ranges = rangesOn(place, todayKey()).map((raw) => {
+    const r = parseRange(raw);
+    return r ? formatRange(r) : raw;
+  });
+  return ranges.join(", ") || "closed";
 }
 
 /* --- Small helpers ----------------------------------------------------- */
+
+// Fold case, accents, and apostrophes, so "cafe" finds "Café" and "adas"
+// finds "Ada's".
+function searchable(text) {
+  return String(text)
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f'’]/g, "")
+    .toLowerCase();
+}
 
 // [lat, lng] from a record's "lat"/"lng" fields, or null when it has none.
 function coordsOf(place) {
@@ -1047,7 +1082,9 @@ function shortAddress(addr) {
 function titleCase(str) {
   return String(str).replace(/[\w’']+/g, (word) => {
     const lower = word.toLowerCase();
-    if (ACRONYMS[lower]) return ACRONYMS[lower];
+    if (TAG_WORDS[lower]) return TAG_WORDS[lower];
     return word.charAt(0).toUpperCase() + word.slice(1);
   });
 }
+
+init();

@@ -20,7 +20,7 @@
   }
 }
 
-html { scroll-padding-top: 5rem; }
+html { scroll-padding-top: calc(var(--topbar-h, 7rem) + 0.5rem); }
 
 body {
   line-height: 1.5;
@@ -51,10 +51,13 @@ h1, h2, h3, h4, h5, h6 { text-wrap: balance; }
   --rule-strong:  var(--line-strong);
   --accent-weak:  var(--accent-soft);
   --accent-blue:  var(--accent);
-  --lobster:      var(--topaz);
-  --open:         var(--emerald);
-  --closed:       var(--tertiary-text);
+  --lobster:      color-mix(in srgb, var(--topaz), var(--ink) 25%);
+  --open:         color-mix(in srgb, var(--emerald), var(--ink) 25%);
+  --closed:       var(--secondary-text);
+  --pin-closed:   var(--tertiary-text);
   --focus:        var(--accent);
+  --float:        var(--field);         /* opaque ground for things over the map */
+  --control-line: var(--tertiary-text); /* 3:1 edges for form controls */
   --shadow: 0 8px 24px -12px rgb(0 0 0 / 0.35);
   --radius: 12px;
   --radius-sm: 8px;
@@ -62,6 +65,10 @@ h1, h2, h3, h4, h5, h6 { text-wrap: balance; }
   --measure: 84rem;             /* outer bound of the guide — a two-page spread */
   --gutter: clamp(1.15rem, 4vw, 3rem);
   --entry-min: 26rem;           /* narrowest an entry column gets */
+}
+
+@media (prefers-color-scheme: dark) {
+  :root { --float: var(--surface-solid); }
 }
 
 /* --------------------------------------------------------------------------
@@ -77,7 +84,9 @@ body {
 a { color: inherit; }
 
 a:focus-visible,
-button:focus-visible {
+button:focus-visible,
+select:focus-visible,
+input:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 3px;
   border-radius: 2px;
@@ -111,36 +120,51 @@ button:focus-visible {
 }
 .skip-link:focus { top: 0; }
 
+/* Focus lands on these from script or the skip link; they aren't controls. */
+.guide:focus,
+.results:focus { outline: none; }
+
 /* --------------------------------------------------------------------------
-   4. Topbar — the wordmark + the permanent tag nav-bar
+   4. Topbar — the wordmark, search, and filters
    -------------------------------------------------------------------------- */
 
+/* The wordmark's line scrolls away; the controls under it stay put. */
 .topbar {
+  --wordmark-h: 3.25rem;
   position: sticky;
-  top: 0;
+  top: calc(-1 * var(--wordmark-h));
   z-index: 30;
   border-bottom: 1px solid var(--rule-strong);
-  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  background: color-mix(in srgb, var(--paper) 94%, transparent);
 }
 @supports (backdrop-filter: blur(1px)) {
   .topbar { backdrop-filter: blur(10px) saturate(1.4); }
 }
 
+/* On a phone held sideways, a stuck topbar would cover a third of the list. */
+@media (max-height: 30rem) and (max-width: 77.99rem) {
+  .topbar { position: static; }
+  html { scroll-padding-top: 0; }
+}
+
 .topbar__inner {
   max-width: var(--measure);
   margin-inline: auto;
-  padding: 0.6rem var(--gutter);
+  padding: 0 var(--gutter) 0.6rem;
+}
+
+.controls {
   display: flex;
   align-items: center;
-  gap: 0.5rem 1.5rem;
+  gap: 0.5rem 0.75rem;
   flex-wrap: wrap;
 }
 
 .wordmark {
-  flex: 0 0 auto;
+  height: var(--wordmark-h);
   display: flex;
-  align-items: baseline;
-  gap: 0.55rem;
+  align-items: center;
+  gap: 0.75rem;
 }
 .wordmark__name {
   position: relative;
@@ -156,22 +180,18 @@ button:focus-visible {
   background: var(--accent);
   border-radius: 2px;
 }
+.wordmark__name { white-space: nowrap; }
 .wordmark__where {
   color: var(--ink-45);
-  white-space: nowrap;
 }
 
-/* The search bar: its own full-width line above the tag nav-bar. */
-.searchbar {
-  flex: 1 1 100%;
-  max-width: 37.5rem; /* ~600px */
-  margin-inline: auto;
-}
+.searchbar { flex: 1 1 9rem; }
 .searchbar__input {
   width: 100%;
-  padding: 0.45rem 0.8rem;
-  font-size: 0.875rem;
-  border: 1px solid var(--rule-strong);
+  min-height: 2.5rem;
+  padding: 0.4rem 0.8rem;
+  font-size: 1rem; /* any smaller and iOS zooms the page on focus */
+  border: 1px solid var(--control-line);
   border-radius: var(--radius-sm);
   background: var(--field);
   color: var(--ink);
@@ -180,26 +200,56 @@ button:focus-visible {
 .searchbar__input:hover { border-color: var(--accent-blue); }
 .searchbar__input::-webkit-search-cancel-button { cursor: pointer; }
 
-/* The tag nav-bar: a fixed two-row band of chips, packed left-to-right and
-   scrolling horizontally once they overrun the line — the trailing chips
-   run off the edge rather than wrapping to a third row. */
+.quickfilters {
+  flex: 0 1 auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+/* The town menu: a real <select>, dressed as one of the chips. */
+.townpick { position: relative; }
+.townpick select {
+  appearance: none;
+  width: 100%;
+  min-width: 7.75rem;
+  padding-right: 1.6rem;
+}
+.townpick select.is-active {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.townpick option { background: var(--surface-solid); color: var(--ink); }
+.townpick::after {
+  content: "";
+  position: absolute;
+  right: 0.8rem;
+  top: calc(50% - 0.3rem);
+  width: 0.4rem;
+  height: 0.4rem;
+  border: solid var(--ink-70);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+.townpick:has(.is-active)::after { border-color: var(--on-accent); }
+
+/* The tags: one line of chips that scrolls sideways. */
 .tagnav {
-  flex: 1 1 auto;
+  flex: 1 1 20rem;
   min-width: 0;
+  min-height: 2.375rem; /* the row's height before the chips arrive */
   /* Fade the trailing edge instead of cutting the scroll off abruptly. */
   mask-image: linear-gradient(to right, black calc(100% - 2.5rem), transparent);
-  -webkit-mask-image: linear-gradient(to right, black calc(100% - 2.5rem), transparent);
 }
 .tagnav__scroll {
-  display: grid;
-  grid-auto-flow: column;
-  grid-template-rows: repeat(2, auto);
-  justify-content: start;
-  gap: 0.45rem;
-  padding-block: 2px;
-  padding-inline-end: 2.5rem;
+  display: flex;
+  gap: 0.4rem;
+  padding: 3px 2.5rem 3px 3px; /* room for the focus ring */
+  margin-left: -3px;
   overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
+  scroll-padding-inline: 3px 2.5rem;
+  scrollbar-width: none;
 }
 
 /* --------------------------------------------------------------------------
@@ -207,7 +257,9 @@ button:focus-visible {
    -------------------------------------------------------------------------- */
 
 .chip {
-  padding: 0.3rem 0.7rem;
+  flex: 0 0 auto;
+  min-height: 2rem;
+  padding: 0.3rem 0.75rem;
   border: 0;
   border-radius: 999px;
   background: var(--pill-bg);
@@ -225,7 +277,28 @@ button:focus-visible {
   background: var(--emerald);
   color: var(--on-accent);
 }
-.chip--clear { background: transparent; box-shadow: inset 0 0 0 1px var(--line-strong); }
+
+/* Ordinary actions: clear the filters, try again. */
+.button {
+  min-height: 2rem;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius-sm);
+  background: var(--field);
+  color: var(--ink);
+  font-size: var(--step--1);
+  font-weight: 500;
+  cursor: pointer;
+}
+.button:hover { border-color: var(--accent); }
+
+/* Pressed states are drawn in background colour, which forced colours drop. */
+@media (forced-colors: active) {
+  [aria-pressed="true"],
+  .is-active { outline: 2px solid Highlight; outline-offset: -2px; }
+  .place__status::before,
+  .mapview__key::before { forced-color-adjust: none; }
+}
 
 /* --------------------------------------------------------------------------
    6. Guide layout — the board (a table on wide screens, cards on narrow)
@@ -234,14 +307,38 @@ button:focus-visible {
 .guide {
   max-width: var(--measure);
   margin-inline: auto;
-  padding: clamp(1.25rem, 4vw, 2.5rem) var(--gutter) 4rem;
+  padding: 0 var(--gutter) 4rem;
 }
+/* Hold the page open while the listings load, so the footer doesn't jump. */
+body:not(.is-ready) .guide { min-height: 100vh; }
 
+/* How many places are showing, and as of when. */
+.results {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  min-height: 3.25rem;
+  padding-block: 0.5rem;
+  font-size: var(--step--1);
+  font-weight: 600;
+}
+.results[hidden] { display: none; }
+.results p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.75rem;
+}
+.results .button { flex: 0 0 auto; }
+.results__clock { font-weight: 400; color: var(--ink-45); }
+
+.guide > .guide__message { padding-inline: var(--gutter); }
 .guide__message {
   font-size: var(--step-1);
   color: var(--ink-70);
   padding: 3rem 0;
 }
+.guide__message .button { margin-top: 1rem; letter-spacing: 0; }
 
 /* --- The sortable table (wide screens) --------------------------------- */
 
@@ -250,10 +347,11 @@ button:focus-visible {
   width: 100%;
   border-collapse: collapse;
 }
+.board__table[hidden] { display: none !important; }
 
 .board__table thead th {
   position: sticky;
-  top: var(--topbar-h, 3.5rem);
+  top: 0;
   z-index: 10;
   padding: 0;
   text-align: left;
@@ -313,8 +411,9 @@ button:focus-visible {
    except the weekly hours, which the day columns already cover. It shares
    .place__head / .place__link / .place__status with the card verbatim, so
    the two render identically. */
-.board__name { vertical-align: top; }
-.board__name > * + * { margin-top: 0.35rem; }
+.board__name > * + * { margin-top: 0.2rem; }
+.board__name .place__contact { column-gap: 0.8rem; }
+.board__name .place__contact a { padding-block: 0.125rem; }
 
 /* --- The weekly timetable columns ------------------------------------------
    The seven-day strip from the card's wide container query, recast as table
@@ -330,11 +429,11 @@ button:focus-visible {
 .board__table thead th.board__day abbr { text-decoration: none; }
 
 .board__table tbody td.board__day {
-  padding: 0.7rem 0.35rem;
+  padding: 0.8rem 0.25rem;
   text-align: center;
   vertical-align: top;
   white-space: nowrap;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
   color: var(--ink-70);
 }
@@ -346,7 +445,7 @@ button:focus-visible {
   background: color-mix(in srgb, var(--accent) 10%, var(--paper));
 }
 .board__table thead th.board__day.is-today > span {
-  color: var(--accent);
+  color: var(--ink);
   font-weight: 600;
 }
 .board__table tbody td.board__day.is-today {
@@ -354,7 +453,7 @@ button:focus-visible {
   color: var(--ink);
   font-weight: 600;
 }
-.board__table tbody td.board__day.is-today[data-closed] { color: var(--closed); }
+.board__table tbody td.board__day.is-today[data-closed] { color: var(--ink-70); }
 
 /* --- The card list (narrow screens) ----------------------------------- */
 
@@ -369,14 +468,18 @@ button:focus-visible {
    takes over, the cards step aside, and the guide widens to hold the extra
    columns. The switch waits until 78rem — eight columns need the room. */
 @media (min-width: 78rem) {
-  :root { --measure: 100rem; --sidebar-w: 15rem; }
+  :root {
+    --measure: 100rem;
+    --sidebar-w: 15rem;
+    --gutter: clamp(1rem, 1.6vw, 2.5rem);
+  }
   .board__table { display: table; }
   .cards { display: none; }
 
   /* Shrink the day columns to their (short, nowrap) content and let the
      name column soak up the rest of the width for the condensed card. */
   .board__col-name,
-  .board__name { width: auto; min-width: 34rem; }
+  .board__name { width: auto; min-width: 19rem; }
 
   /* The search bar and tag filters move into a sticky left-hand sidebar,
      freeing the full width above the table for the day columns. */
@@ -392,72 +495,76 @@ button:focus-visible {
     position: sticky;
     top: 0;
     height: 100vh;
-    overflow-y: auto;
     border-bottom: 0;
     border-right: 1px solid var(--rule-strong);
     background: var(--paper-sunk);
   }
 
-  /* No horizontal padding here: .tagnav is the scrolling element below, and
-     its scrollbar needs to reach this container's true edge (flush with the
-     sidebar's background/border) rather than floating inset inside a
-     padded box. The inset is applied per-child instead. */
+  /* The tag list is the part that scrolls, right up to the sidebar's edge,
+     so the inset goes on each child rather than here. */
   .topbar__inner {
     max-width: none;
     height: 100%;
     margin-inline: 0;
-    padding-block: 1.25rem;
-    padding-inline: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .wordmark {
+    height: auto;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.35rem;
+    padding: 1.25rem 1rem 1rem;
+  }
+  .controls {
+    flex: 1 1 auto;
+    min-height: 0;
     flex-direction: column;
     align-items: stretch;
     flex-wrap: nowrap;
-    gap: 1rem;
+    gap: 0.75rem;
   }
 
-  .searchbar {
+  .searchbar { flex: 0 0 auto; margin-inline: 1rem; }
+  .searchbar__input { font-size: 0.875rem; }
+
+  .quickfilters {
     flex: 0 0 auto;
-    max-width: none;
     margin-inline: 1rem;
   }
+  .quickfilters button { flex: 1 1 0; padding-inline: 0.4rem; }
+  .townpick { flex: 1 0 100%; }
 
   .tagnav {
     flex: 1 1 auto;
     min-height: 0;
     overflow-y: auto;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--rule);
     mask-image: none;
-    -webkit-mask-image: none;
   }
   .tagnav__scroll {
-    display: flex;
     flex-direction: column;
-    align-items: stretch;
-    overflow-x: visible;
-    padding-inline: 1rem 0.5rem;
+    gap: 1px;
+    margin: 0;
+    padding: 3px 0.5rem 1rem;
+    overflow: visible;
   }
-  /* Unselected tags read as a plain list here, not a stack of bordered
-     chips — the pill/"cell" treatment is reserved for the active filters. */
+  /* Unselected tags read as a plain list here, not a stack of chips — the
+     filled pill is reserved for the active ones. */
   .tagnav .chip {
     width: 100%;
     text-align: left;
-    border-color: transparent;
+    padding-inline: 0.5rem;
+    border-radius: var(--radius-sm);
     background: transparent;
   }
-  .tagnav .chip:hover { border-color: transparent; background: var(--paper); }
-  .tagnav .chip[aria-pressed="true"] {
-    border-color: var(--ink);
-    background: var(--ink);
-  }
-  .tagnav .chip--open[aria-pressed="true"] {
-    border-color: var(--open);
-    background: var(--open);
-  }
+  .tagnav .chip:hover { background: var(--surface-hover); }
+  .tagnav .chip[aria-pressed="true"] { background: var(--accent); }
 
-  .guide { grid-column: 2; grid-row: 1; }
-  .colophon { grid-column: 2; grid-row: 2; }
-
-  /* The topbar no longer sits above the table in this column, so the
-     sticky table header sticks to the viewport top directly. */
-  .board__table thead th { top: 0; }
+  .guide { grid-column: 2; grid-row: 1; width: 100%; max-width: none; padding: 0; }
+  .colophon { grid-column: 2; grid-row: 2; width: 100%; }
 }
 
 /* --------------------------------------------------------------------------
@@ -475,20 +582,19 @@ button:focus-visible {
 }
 .place[hidden] { display: none; }
 
-/* Also used for the table's condensed name-cell head (.board__name-head),
-   so a place's name + status row looks identical in both. */
-.place__head,
-.board__name-head {
+/* Shared by the card and the table's condensed name cell, so a place's
+   name + status row looks identical in both. */
+.place__head {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0.3rem 0.75rem;
+  justify-content: space-between;
+  gap: 0.2rem 0.75rem;
 }
 
-.place__name,
-.place__link { flex: 1 1 auto; }
-
 .place__link {
+  display: inline-block;
+  padding-block: 0.15rem;
   text-decoration: none;
   text-underline-offset: 3px;
   text-decoration-thickness: 1px;
@@ -504,7 +610,6 @@ button:focus-visible {
   align-items: center;
   gap: 0.4em;
   color: var(--ink-45);
-  transform: translateY(-0.15em);
 }
 .place__status::before {
   content: "";
@@ -517,44 +622,77 @@ button:focus-visible {
 .place__status[data-state="soon"] { color: var(--lobster); }
 .place__status[data-state="open"][data-closing-soon] { color: var(--lobster); }
 
-.place__town {
-  color: var(--ink-45);
-}
-
 .place__tags {
   color: var(--ink-45);
   display: flex;
   flex-wrap: wrap;
   gap: 0 0.5rem;
 }
-.place__tags .tag + .tag::before {
+/* The dot trails its tag, so a wrapped line never starts with one. */
+.place__tags .tag:not(:last-child)::after {
   content: "·";
-  margin-right: 0.5rem;
+  margin-left: 0.5rem;
   color: var(--rule-strong);
 }
+
+.place__town { color: var(--ink); font-weight: 500; }
 
 .place__desc { color: var(--ink-70); }
 
 .place__contact {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.15rem 1rem;
+  gap: 0 1rem;
   color: var(--ink-70);
 }
+.place__contact[hidden] { display: none; }
+/* Padded out to a comfortable tap target; the underline stays on the text. */
 .place__contact a {
-  text-decoration: none;
-  border-bottom: 1px solid var(--rule);
-  padding-bottom: 1px;
+  padding-block: 0.3rem;
+  text-decoration-color: var(--rule-strong);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
 }
-.place__contact a:hover { border-color: var(--accent-blue); color: var(--ink); }
-.place__addr { font-style: normal; }
+.place__contact a:hover { text-decoration-color: currentColor; color: var(--ink); }
 
 /* --- The weekly schedule ------------------------------------------------------
-   Narrow container: a stacked ledger (day .......... hours).
+   Narrow container: today's hours on a button that unfolds a stacked ledger
+   (day .......... hours).
    Wide container (>= 30rem): a seven-column timetable strip.            */
 
+.hours__toggle {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  min-height: 2.75rem;
+  margin: 0.25rem -0.5rem 0;
+  padding: 0.4rem 0.75rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--accent-weak);
+  text-align: left;
+  cursor: pointer;
+}
+.hours__today { font-weight: 600; }
+.hours__more { flex: 0 0 auto; color: var(--ink-70); }
+.hours__more::after {
+  content: "";
+  display: inline-block;
+  width: 0.4rem;
+  height: 0.4rem;
+  margin-left: 0.5rem;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-0.15rem) rotate(45deg);
+}
+.hours__toggle[aria-expanded="true"] .hours__more::after {
+  transform: translateY(0.1rem) rotate(225deg);
+}
+.hours__toggle[aria-expanded="false"] + .hours { display: none; }
+
 .hours {
-  margin-top: 0.5rem;
+  margin-top: 0.25rem;
   display: flex;
   flex-direction: column;
   color: var(--ink);
@@ -588,13 +726,15 @@ button:focus-visible {
   border-radius: var(--radius-sm);
 }
 .hours__day.is-today + .hours__day { border-top-color: transparent; }
-.hours__day.is-today dt { color: var(--accent); font-weight: 600; }
+.hours__day.is-today dt { color: var(--ink); font-weight: 600; }
 .hours__day.is-today dd { color: var(--ink); font-weight: 600; }
-.hours__day.is-today dd[data-closed] { color: var(--closed); font-weight: 500; }
+.hours__day.is-today dd[data-closed] { color: var(--ink-70); font-weight: 500; }
 
 .hours__val .is-compact { display: none; }
 
 @container (min-width: 30rem) {
+  .hours__toggle { display: none; }
+  .hours__toggle[aria-expanded] + .hours { display: flex; }
   .hours {
     flex-direction: row;
     margin-top: 0.75rem;
@@ -616,7 +756,7 @@ button:focus-visible {
   .hours__day dt {
     font-size: 0.75rem;
   }
-  .hours__day dd { text-align: center; font-size: 0.72rem; }
+  .hours__day dd { text-align: center; font-size: 0.78rem; }
   .hours__day.is-today {
     margin-inline: 0;
     padding-inline: 0.3rem;
@@ -633,19 +773,23 @@ button:focus-visible {
 .guide[data-view="map"] {
   width: 100%;
   max-width: none;
+  min-height: 26rem;
+  height: calc(100dvh - var(--topbar-h, 10rem));
   padding: 0;
+  display: flex;
+  flex-direction: column;
 }
-
-.mapview[hidden] { display: none; }
+.guide[data-view="map"] .mapview { flex: 1; min-height: 0; }
+.guide:not([data-view="list"]) .results { padding-inline: var(--gutter); }
 
 .mapview {
   position: relative;
 }
+.mapview[hidden] { display: none; }
 
 .mapview__map,
 .mapview__map.leaflet-container {
-  height: calc(100dvh - var(--topbar-h, 7rem));
-  min-height: 24rem;
+  height: 100%;
   background: var(--paper-sunk);
   font: inherit;
   z-index: 0; /* keep Leaflet's panes under the sticky topbar */
@@ -663,14 +807,14 @@ button:focus-visible {
 .pin { stroke: var(--background); }
 .pin--open   { fill: var(--open); }
 .pin--soon   { fill: var(--lobster); }
-.pin--closed { fill: var(--closed); }
+.pin--closed { fill: var(--pin-closed); }
 
 .leaflet-tooltip.pin__label {
   padding: 0.1rem 0.45rem;
   font-size: var(--step--1);
   font-weight: 600;
   color: var(--ink);
-  background: var(--paper-raised);
+  background: var(--float);
   border: 1px solid var(--rule-strong);
   border-radius: var(--radius-sm);
   box-shadow: var(--shadow);
@@ -679,22 +823,32 @@ button:focus-visible {
 
 .mapview__map .leaflet-popup-content-wrapper,
 .mapview__map .leaflet-popup-tip {
-  background: var(--paper-raised);
+  background: var(--float);
   color: var(--ink);
   box-shadow: var(--shadow);
 }
 .mapview__map .leaflet-popup-content { margin: 0.8rem 1rem; min-width: 14rem; line-height: 1.45; }
 .mapview__map .leaflet-popup-content p { margin: 0; }
-.mapview__map .leaflet-container a.leaflet-popup-close-button { color: var(--ink-45); }
+.mapview .leaflet-container a.leaflet-popup-close-button { color: var(--ink-45); }
 .pin__popup > * + * { margin-top: 0.3rem !important; }
 .pin__popup .place__link { font-size: var(--step-0); font-weight: 600; }
-.pin__today { color: var(--ink-70); }
+.pin__today { color: var(--ink-70); font-size: var(--step--1); }
 
-.leaflet-container .leaflet-control-attribution {
-  background: color-mix(in srgb, var(--paper) 85%, transparent);
+/* Leaflet's stylesheet arrives after this one, hence the longer selectors. */
+.mapview .leaflet-container a { color: inherit; }
+.mapview .leaflet-container .leaflet-bar a { color: var(--ink); }
+.mapview__map .leaflet-bar a {
+  background: var(--surface-solid);
+  color: var(--ink);
+  border-color: var(--rule-strong);
+}
+.mapview__map .leaflet-bar a:hover { background: var(--paper); }
+.mapview .leaflet-container .leaflet-control-attribution {
+  font-size: 0.72rem;
+  background: color-mix(in srgb, var(--surface-solid) 88%, transparent);
   color: var(--ink-45);
 }
-.leaflet-container .leaflet-control-attribution a { color: var(--ink-70); }
+.mapview .leaflet-container .leaflet-control-attribution a { color: var(--ink-70); }
 
 /* The legend floats over the map's bottom-left corner. */
 .mapview__legend {
@@ -709,12 +863,19 @@ button:focus-visible {
   padding: 0.45rem 0.8rem;
   font-size: var(--step--1);
   color: var(--ink-70);
-  background: color-mix(in srgb, var(--paper-raised) 92%, transparent);
+  background: var(--float);
   border: 1px solid var(--rule-strong);
   border-radius: var(--radius-sm);
   box-shadow: var(--shadow);
 }
 .mapview__legend:empty { display: none; }
+/* No map: drop the empty frame and let the message sit in the page. */
+.mapview.is-failed .mapview__map { display: none; }
+.mapview.is-failed .mapview__legend {
+  position: static;
+  align-items: center;
+  margin: 0.5rem var(--gutter) 1.5rem;
+}
 .mapview__key::before {
   content: "";
   display: inline-block;
@@ -723,34 +884,51 @@ button:focus-visible {
   margin-right: 0.35rem;
   border-radius: 50%;
   vertical-align: -0.05rem;
-  background: var(--closed);
+  background: var(--pin-closed);
 }
 .mapview__key[data-state="open"]::before { background: var(--open); }
 .mapview__key[data-state="soon"]::before { background: var(--lobster); }
 .mapview__missing { color: var(--ink-45); font-style: italic; }
 
-/* The List / Map switch in the topbar — a pair of joined chips. */
+/* The List / Map switch: one control with two segments, so it doesn't read
+   as another pair of filters. */
 .viewswitch {
   flex: 0 0 auto;
   display: flex;
+  padding: 3px;
+  border-radius: var(--radius-sm);
+  background: var(--pill-bg);
 }
-.viewswitch { gap: 0.25rem; }
+@media (prefers-color-scheme: dark) {
+  .viewswitch { background: var(--field); }
+}
+.viewswitch button {
+  min-height: 2.125rem;
+  padding: 0.2rem 0.75rem;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink-70);
+  font-size: var(--step--1);
+  font-weight: 500;
+  cursor: pointer;
+}
+.viewswitch button[aria-pressed="true"] {
+  background: var(--seg-on);
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.15);
+}
 
 /* Wide screens: one view, no switch — a short map across the top with the
    table under it, padded and measured as in the list view. */
 @media (min-width: 78rem) {
   .viewswitch { display: none; }
-  .guide[data-view="both"] {
-    width: 100%;
-    max-width: none;
-    padding: 0;
-  }
   .mapview__map,
   .mapview__map.leaflet-container { height: 37.5dvh; min-height: 18rem; }
   .guide[data-view="both"] .board {
     max-width: var(--measure);
     margin-inline: auto;
-    padding: clamp(1.25rem, 4vw, 2.5rem) var(--gutter) 4rem;
+    padding: 0.75rem var(--gutter) 4rem;
   }
 }
 
@@ -761,7 +939,7 @@ button:focus-visible {
 .colophon {
   max-width: var(--measure);
   margin-inline: auto;
-  padding: 2.5rem var(--gutter) 4rem;
+  padding: 1.5rem var(--gutter) 3rem;
   border-top: 1px solid var(--rule-strong);
   color: var(--ink-45);
   display: flex;
@@ -794,8 +972,10 @@ button:focus-visible {
   body { background: lch(100% 0 0); -webkit-print-color-adjust: economy; }
 
   .skip-link,
-  .tagnav,
-  .viewswitch,
+  .controls,
+  .results,
+  .hours__toggle,
+  .place__out,
   .mapview,
   .board__table,
   #empty,
@@ -807,11 +987,10 @@ button:focus-visible {
     backdrop-filter: none;
     border-bottom: 1.5px solid lch(0% 0 0);
   }
-  .topbar__inner { padding: 0 0 0.6rem; max-width: none; }
-  .wordmark { display: block; }
-  .wordmark__where { display: block; color: lch(28.9% 0 0); }
+  .topbar__inner { padding: 0; max-width: none; }
 
-  .guide { padding: 0; max-width: none; }
+  .guide,
+  .guide[data-view] { display: block; height: auto; padding: 0; max-width: none; }
   .board[hidden] { display: block !important; } /* print the list, even from the map view */
 
   /* Flowed columns read better than a grid on paper */
@@ -826,7 +1005,9 @@ button:focus-visible {
     container-type: normal;
     break-inside: avoid;
     border-top: 1px solid lch(63.2% 0 0);
-    padding-top: 0.55rem;
+    border-radius: 0;
+    background: none;
+    padding: 0.55rem 0 0;
     margin-bottom: 0.85rem;
   }
 
@@ -834,7 +1015,7 @@ button:focus-visible {
   .place__link { border: 0 !important; text-decoration: none; }
 
   /* Always the stacked ledger on paper; drop the "today" tint */
-  .hours { flex-direction: column; }
+  .hours__toggle[aria-expanded] + .hours { display: flex; flex-direction: column; }
   .hours__val .is-compact { display: none !important; }
   .hours__val .is-long { display: inline !important; }
   .hours__day {
